@@ -75,6 +75,7 @@ router.route('/:pid')
                             creator_portfolio: 1,
                             creator_portfolio_id: 1,
                             creator_verified: 1,
+                            fan_verified: 1,
                             photolink: 1,
                             photoID: 1,
                             isVip: 1,

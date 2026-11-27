@@ -59,7 +59,7 @@ const createCreator = async (req, res) => {
             isVip: username.isVip || false,
             vipStartDate: username.vipStartDate,
             vipEndDate: username.vipEndDate,
-            isVerified: username.creator_verified || false,
+            isVerified: !!(username.creator_verified || username.fan_verified),
           };
 
           follows.followers.push(user);
@@ -114,7 +114,7 @@ const createCreator = async (req, res) => {
             isVip: username.isVip || false,
             vipStartDate: username.vipStartDate,
             vipEndDate: username.vipEndDate,
-            isVerified: username.creator_verified || false,
+            isVerified: !!(username.creator_verified || username.fan_verified),
           };
 
           follows.following.push(user);

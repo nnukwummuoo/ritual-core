@@ -137,7 +137,7 @@ const MsgNotify = async (req, res) => {
           isVip: userInfo.isVip || false,
           vipStartDate: userInfo.vipStartDate,
           vipEndDate: userInfo.vipEndDate,
-          isVerified: userInfo.creator_verified
+          isVerified: !!(userInfo.creator_verified || userInfo.fan_verified)
         };
 
         // Add to appropriate arrays based on message direction

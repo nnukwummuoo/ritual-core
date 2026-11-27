@@ -69,7 +69,7 @@ const readComment = async (req, res) => {
                     isVip: isVip,
                     vipStartDate: user.vipStartDate,
                     vipEndDate: user.vipEndDate,
-                    isVerified: user.creator_verified
+                    isVerified: !!(user.creator_verified || user.fan_verified)
                 };
                 comment.push(commentObj);
             } else {
@@ -86,7 +86,7 @@ const readComment = async (req, res) => {
                         isVip: user.isVip || false,
                         vipStartDate: user.vipStartDate,
                         vipEndDate: user.vipEndDate,
-                        isVerified: user.creator_verified
+                        isVerified: !!(user.creator_verified || user.fan_verified)
                     };
                     comment.push(commentObj);
                 }

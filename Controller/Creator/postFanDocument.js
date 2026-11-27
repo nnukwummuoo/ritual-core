@@ -8,9 +8,13 @@ const postFanDocument = async (req, res) => {
   try {
    const data = JSON.parse(req.body.data);
     const { userid } = data;
+    const email = String(data.email || "").trim().toLowerCase();
 
     if (!userid) {
       return res.status(400).json({ ok: false, message: "User ID is required" });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      return res.status(400).json({ ok: false, message: "A valid email address is required" });
     }
 
     // ✅ Lock: verified creators and users with a pending creator application
@@ -94,9 +98,10 @@ const postFanDocument = async (req, res) => {
       holdingIdPhotofile = { holdingIdPhotofilelink: results[1].file_link, holdingIdPhotofilepublicid: results[1].public_id };
     }
 
-    // Save document — only userid + photos, no personal info required
+   // Save document: userid, email and photos
     await documentdb.create({
       userid,
+      email,
       idPhotofile,
       holdingIdPhotofile,
       fan_submission: true,   // flag to distinguish fan vs creator docs

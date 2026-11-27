@@ -132,7 +132,7 @@ const MsgNotify = async (req, res) => {
           photolink: userPhoto?.photoLink || "",
           unreadCount: conversation.unreadCount,
           lastActivity: conversation.lastActivity,
-          isVerified: userInfo.creator_verified || false // Add verified status
+          isVerified: !!(userInfo.creator_verified || userInfo.fan_verified) // Add verified status
         };
 
         // Add to appropriate arrays based on message direction
