@@ -67,6 +67,21 @@ const updateView = async (req, res) => {
       });
     }
 
+    // 4b. MONTHLY TRACKING (informational only, never affects ranking)
+    const monthKey = new Date().toISOString().slice(0, 7); // "YYYY-MM"
+    const isOwnerVisit = userId && String(userId) === String(currentCreator.userid);
+    if (userId && !isOwnerVisit) {
+      await creators.updateOne(
+        { _id: currentCreator._id },
+        { $addToSet: { [`monthlyViewers.${monthKey}`]: String(userId) } }
+      );
+    } else if (!userId) {
+      await creators.updateOne(
+        { _id: currentCreator._id },
+        { $inc: { [`monthlyNonUserViews.${monthKey}`]: 1 } }
+      );
+    }
+
     const totalViews = currentViews.length;
     const nonUserViewsCount = userId ? (currentCreator.nonUserViews || 0) : (currentCreator.nonUserViews || 0) + 1;
     // Notifications are about visibility/momentum, so they're based on total
@@ -149,10 +164,23 @@ const updateView = async (req, res) => {
     }
 
    // 7. RESPONSE
+    const fresh = await creators
+      .findById(currentCreator._id)
+      .select("monthlyViewers monthlyNonUserViews")
+      .lean();
+    const monthly = {};
+    Object.entries(fresh?.monthlyViewers || {}).forEach(([k, arr]) => {
+      monthly[k] = { users: Array.isArray(arr) ? arr.length : 0, nonUsers: 0 };
+    });
+    Object.entries(fresh?.monthlyNonUserViews || {}).forEach(([k, n]) => {
+      monthly[k] = { users: monthly[k]?.users || 0, nonUsers: Number(n) || 0 };
+    });
+
     return res.status(200).json({
       ok: true,
       views: totalViews,
       nonUserViews: nonUserViewsCount,
+      monthly,
     });
 
   } catch (err) {

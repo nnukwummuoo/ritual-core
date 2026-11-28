@@ -113,6 +113,17 @@ city: {
       type: Number,
       default: 0,
     },
+    // Per-month visit tracking, keyed "YYYY-MM". Informational only (never ranking).
+    // monthlyViewers: { "2026-11": ["userId", ...] }  (unique logged-in visitors that month)
+    monthlyViewers: {
+      type: Schema.Types.Mixed,
+      default: {},
+    },
+    // monthlyNonUserViews: { "2026-11": 12 }  (guest visits that month)
+    monthlyNonUserViews: {
+      type: Schema.Types.Mixed,
+      default: {},
+    },
     followers: {
       type: [String],
       default: [],
