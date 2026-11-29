@@ -64,7 +64,7 @@ const creatorRitualSchema = new mongoose.Schema({
         createdAt: { type: Date, default: Date.now }
     }],
 
-    // Lifecycle — 24h live, then archived on creator profile
+    // Lifecycle — 30 days live, then archived on creator profile
     createdAt: { type: Date, default: Date.now },
     expiresAt: {
         type: Date,

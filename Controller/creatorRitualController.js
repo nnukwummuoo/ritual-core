@@ -1,3 +1,5 @@
+const mongoose = require('mongoose');
+const userdb = require('../Creators/userdb');
 const CreatorRitual = require('../models/CreatorRitual');
 const { uploadToStorj } = require('../utiils/storjUpload');
 const admindb = require("../Creators/admindb");
@@ -256,12 +258,45 @@ const getFeed = async (req, res) => {
         const page  = parseInt(req.query.page)  || 1;
         const limit = parseInt(req.query.limit) || 20;
         const skip  = (page - 1) * limit;
+        const viewerId = req.query.userId ? String(req.query.userId) : null;
 
-        const rituals = await CreatorRitual.find({ isExpired: false })
+        const ritualDocs = await CreatorRitual.find({ isExpired: false })
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit)
-            .select('_id userId title coverImage panels likes views comments createdAt expiresAt song');
+            .select('_id userId title coverImage panels likes likedBy views comments createdAt expiresAt song')
+            .lean();
+
+        // Attach poster info (name, photo, VIP, verified flags) so the home feed can show it
+        const userIds = [...new Set(
+            ritualDocs.map(r => String(r.userId)).filter(id => mongoose.Types.ObjectId.isValid(id))
+        )];
+        const users = userIds.length
+            ? await userdb.find({ _id: { $in: userIds } })
+                .select('username firstname lastname photolink creator_verified fan_verified isVip vipEndDate')
+                .lean()
+            : [];
+        const userMap = new Map(users.map(u => [String(u._id), u]));
+
+        const rituals = ritualDocs.map(r => {
+            const u = userMap.get(String(r.userId));
+            const { likedBy, ...rest } = r; // never send the full likedBy list
+            return {
+                ...rest,
+                likedByMe: !!(viewerId && (likedBy || []).includes(viewerId)),
+                commentCount: (r.comments || []).length,
+                user: u ? {
+                    username: u.username || '',
+                    firstname: u.firstname || '',
+                    lastname: u.lastname || '',
+                    photolink: u.photolink || '',
+                    isVip: !!(u.isVip && u.vipEndDate && new Date(u.vipEndDate) > new Date()),
+                    vipEndDate: u.vipEndDate || null,
+                    creator_verified: !!u.creator_verified,
+                    fan_verified: !!u.fan_verified,
+                } : null,
+            };
+        });
 
         const total = await CreatorRitual.countDocuments({ isExpired: false });
 
