@@ -117,6 +117,12 @@ const markertdata = new Scheme(
       required: false,
       default: false,
     },
+    // Verified creators can opt out of search engine listing (Settings > Privacy & safety)
+    hide_from_search: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     dob: {
       type: String,
       required: false,
