@@ -197,11 +197,44 @@ const getRitualById = async (req, res) => {
             return res.status(404).json({ ok: false, message: 'Ritual not found' });
         }
 
-        // Increment views
-        ritual.views += 1;
-        await ritual.save();
+        // Only count a view when someone actually opens the ritual (not when reading comments)
+        if (!req.query.noView) {
+            ritual.views += 1;
+            await ritual.save();
+        }
 
-        return res.status(200).json({ ok: true, ritual });
+        const obj = ritual.toObject();
+
+        const ids = [...new Set([
+            String(obj.userId),
+            ...(obj.comments || []).map(c => String(c.userId)),
+        ])].filter(id => mongoose.Types.ObjectId.isValid(id));
+
+        const users = ids.length
+            ? await userdb.find({ _id: { $in: ids } })
+                .select('username firstname lastname photolink creator_verified fan_verified isVip vipEndDate')
+                .lean()
+            : [];
+        const userMap = new Map(users.map(u => [String(u._id), u]));
+
+        const pub = (u) => u ? {
+            username: u.username || '',
+            firstname: u.firstname || '',
+            lastname: u.lastname || '',
+            photolink: u.photolink || '',
+            isVip: !!(u.isVip && u.vipEndDate && new Date(u.vipEndDate) > new Date()),
+            vipEndDate: u.vipEndDate || null,
+            creator_verified: !!u.creator_verified,
+            fan_verified: !!u.fan_verified,
+        } : null;
+
+        obj.user = pub(userMap.get(String(obj.userId)));
+        obj.comments = (obj.comments || []).map(c => {
+            const p = pub(userMap.get(String(c.userId)));
+            return p ? { ...c, ...p, username: p.username || c.username } : c;
+        });
+
+        return res.status(200).json({ ok: true, ritual: obj });
     } catch (err) {
         console.error('[CreatorRitual] getRitualById error:', err);
         return res.status(500).json({ ok: false, message: err.message });
