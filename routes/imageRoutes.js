@@ -12,6 +12,16 @@ const {
 } = require("../utiils/storj");
 
 const router = express.Router();
+const { isProtectedBucket, hasValidSignature } = require("../utiils/verificationPhotoUrls");
+
+// Verification photos (IDs and selfies) can only be opened with a fresh signed link
+const blockUnsignedVerificationAccess = (req, res, next) => {
+  const { publicId, bucket, exp, sig } = req.query;
+  if (isProtectedBucket(bucket) && !hasValidSignature(publicId, bucket, exp, sig)) {
+    return res.status(403).json({ error: "This link is invalid or has expired." });
+  }
+  next();
+};
 const upload = multer({ storage: multer.memoryStorage() }); // Use memory storage so file.buffer is available
 
 // Storj configuration from env
@@ -59,7 +69,7 @@ router.post(
 );
 
 // GET route to fetch file metadata (checks permissions). Server-side only.
-router.get("/info", async (req, res) => {
+router.get("/info", blockUnsignedVerificationAccess, async (req, res) => {
   try {
     const { publicId, bucket } = req.query;
     if (!publicId) {
@@ -81,7 +91,7 @@ router.get("/info", async (req, res) => {
 });
 
 // GET route to stream the actual file download via server (adds necessary headers)
-router.get("/download", async (req, res) => {
+router.get("/download", blockUnsignedVerificationAccess, async (req, res) => {
   try {
     const { publicId, bucket } = req.query; // Get public_id from query params
     if (!publicId) {
@@ -118,7 +128,7 @@ router.get("/download", async (req, res) => {
 });
 
 // GET route to stream the actual file via server (avoids client 401 by adding headers)
-router.get("/view", async (req, res) => {
+router.get("/view", blockUnsignedVerificationAccess, async (req, res) => {
   try {
     const { publicId, bucket } = req.query;
     if (!publicId) return res.status(400).json({ error: "Public ID is required." });

@@ -6,7 +6,7 @@ const CACHE_MAX_SIZE = 1000;
 const CACHE_TTL = 3600000; // 1 hour in milliseconds
 
 // Prioritize buckets by likelihood
-const BUCKET_FOLDERS = ['post', 'creator', 'profile', 'message', 'creator-application'];
+const BUCKET_FOLDERS = ['post', 'creator', 'profile', 'message'];
 
 const streamVideo = async (req, res) => {
     const startTime = Date.now();
