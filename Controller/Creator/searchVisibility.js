@@ -12,16 +12,16 @@ const getCreatorSeo = async (req, res) => {
     const escaped = username.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const user = await userdb
       .findOne({ username: new RegExp("^@?" + escaped + "$", "i") })
-      .select("username firstname lastname creator_verified hide_from_search")
+      .select("username firstname lastname creator_verified hide_from_search banned")
       .lean();
 
     // Fans, unverified users and opted-out creators are never indexable
-    if (!user || user.creator_verified !== true || user.hide_from_search === true) {
+    if (!user || user.creator_verified !== true || user.hide_from_search === true || user.banned === true) {
       return res.status(200).json({ ok: true, indexable: false });
     }
 
     const portfolio = await creators
-      .findOne({ userid: String(user._id), banned: { $ne: true } })
+      .findOne({ userid: String(user._id) })
       .select("description city state hosttype creatorfiles updatedAt")
       .lean();
     if (!portfolio) return res.status(200).json({ ok: true, indexable: false });
@@ -46,7 +46,8 @@ const getCreatorSeo = async (req, res) => {
         updatedAt: portfolio.updatedAt || null,
       },
     });
-  } catch (err) {
+ } catch (err) {
+    console.error("creator-seo error:", err);
     return res.status(200).json({ ok: true, indexable: false });
   }
 };

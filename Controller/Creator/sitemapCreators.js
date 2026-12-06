@@ -6,7 +6,7 @@ const userdb = require("../../Creators/userdb");
 const sitemapCreators = async (req, res) => {
   try {
     const portfolios = await creators
-      .find({ banned: { $ne: true } })
+      .find({})
       .select("userid updatedAt")
       .sort({ updatedAt: -1 })
       .limit(5000)
@@ -17,7 +17,7 @@ const sitemapCreators = async (req, res) => {
       .filter((id) => mongoose.Types.ObjectId.isValid(id));
 
     const users = ids.length
-      ? await userdb.find({ _id: { $in: ids }, creator_verified: true, hide_from_search: { $ne: true } }).select("username").lean()
+      ? await userdb.find({ _id: { $in: ids }, creator_verified: true, hide_from_search: { $ne: true }, banned: { $ne: true } }).select("username").lean()
       : [];
     const nameById = new Map(users.map((u) => [String(u._id), String(u.username || "").replace(/^@/, "")]));
 
