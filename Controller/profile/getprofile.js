@@ -30,9 +30,10 @@ const readProfile = async (req, res) => {
      
 
       if (withoutAt !== raw) candidates.push(withoutAt);
+      candidates.push("@" + withoutAt);
       du = await userdb.findOne({ username: { $in: candidates } }).exec();
       if (!du) {
-        du = await userdb.findOne({ username: new RegExp('^' + raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') }).exec();
+        du = await userdb.findOne({ username: new RegExp('^@?' + withoutAt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') }).exec();
       }
       if (!du && withoutAt !== raw) {
         du = await userdb.findOne({ username: new RegExp('^' + withoutAt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') }).exec();
