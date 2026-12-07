@@ -2,6 +2,9 @@ const express = require("express");
 const multer = require("multer");
 const fs = require("fs");
 const axios = require("axios");
+const verifyJwt = require("../Middleware/verify");
+const requireAdmin = (req, res, next) =>
+  req.isAdmin ? next() : res.status(403).json({ error: "Admins only" });
 const {
   uploadSingleFileToCloudinary,
   deleteFile,
@@ -152,7 +155,7 @@ router.get("/view", blockUnsignedVerificationAccess, async (req, res) => {
 });
 
 // DELETE route to delete an image from Cloudinary using public_id
-router.delete("/delete", async (req, res) => {
+router.delete("/delete", verifyJwt, requireAdmin, async (req, res) => {
   try {
     const { publicId } = req.body; // Get public_id from request body
     if (!publicId) {
@@ -170,7 +173,7 @@ router.delete("/delete", async (req, res) => {
 });
 
 // PUT route to update an image on Cloudinary (delete old and upload new)
-router.put("/update", upload.single("image"), async (req, res) => {
+router.put("/update", verifyJwt, requireAdmin, upload.single("image"), async (req, res) => {
   try {
     const { publicId } = req.body; // Get the public_id of the image to be replaced
     const file = req.file; // Get the new file to replace the old one

@@ -137,6 +137,7 @@ const IDS = {};
 
 // Routes
 app.use("/api/image", imageRoutes);
+app.use("/public-feed", require("./routes/api/post/publicFeed"));
 app.use("/", require("./routes/api/post/Post"));
 app.use("/getallpost", require("./routes/api/post/getpost"));
 app.use("/getalluserpost", require("./routes/api/post/getalluserPost"));
