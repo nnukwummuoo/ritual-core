@@ -17,7 +17,10 @@ const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
     const allowedImage = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-    const allowedAudio = ['audio/mpeg', 'audio/mp3', 'audio/aac', 'audio/wav', 'audio/ogg', 'audio/mp4'];
+    const allowedAudio = [
+        'audio/mpeg', 'audio/mp3', 'audio/aac', 'audio/x-aac', 'audio/wav', 'audio/x-wav',
+        'audio/wave', 'audio/vnd.wave', 'audio/ogg', 'audio/mp4', 'audio/m4a', 'audio/x-m4a',
+    ];
 
     if ([...allowedImage, ...allowedAudio].includes(file.mimetype)) {
         cb(null, true);
