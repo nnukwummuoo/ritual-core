@@ -32,10 +32,15 @@ const getAllExclusivePosts = async (req, res) => {
       }
     }
 
+    const limitNum = Math.min(Math.max(parseInt(req.body.limit) || 0, 0), 100);
+    const pageNum = Math.max(parseInt(req.body.page) || 1, 1);
+    const paging = limitNum ? [{ $skip: (pageNum - 1) * limitNum }, { $limit: limitNum }] : [];
+
     console.log('[getAllExclusivePosts] Running aggregation...');
     const posts = await exclusivePostdb.aggregate([
       { $match: { userid: userid } },
       { $sort: { posttime: -1 } },
+      ...paging,
       {
         $lookup: {
           from: "userdbs",
@@ -81,12 +86,15 @@ const getAllExclusivePosts = async (req, res) => {
     ]);
 
     const result = posts || [];
+    const total = limitNum ? simpleCount : result.length;
     console.log('[getAllExclusivePosts] Aggregation completed. Found', result.length, 'posts');
 
     res.status(200).json({
       ok: true,
       message: `Exclusive posts for user ${userid}`,
-      posts: result
+      posts: result,
+      total,
+      hasMore: limitNum ? pageNum * limitNum < total : false
     });
 
   } catch (err) {

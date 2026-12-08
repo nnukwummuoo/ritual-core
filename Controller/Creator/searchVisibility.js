@@ -10,10 +10,23 @@ const getCreatorSeo = async (req, res) => {
     if (!SAFE_NAME.test(username)) return res.status(200).json({ ok: true, indexable: false });
 
     const escaped = username.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const user = await userdb
-      .findOne({ username: new RegExp("^@?" + escaped + "$", "i") })
-      .select("username firstname lastname creator_verified hide_from_search banned")
-      .lean();
+   const [user] = await userdb.aggregate([
+      { $match: { username: new RegExp("^@?" + escaped + "$", "i") } },
+      { $limit: 1 },
+      {
+        $project: {
+          username: 1,
+          firstname: 1,
+          lastname: 1,
+          bio: 1,
+          creator_verified: 1,
+          hide_from_search: 1,
+          banned: 1,
+          followerCount: { $cond: [{ $isArray: "$followers" }, { $size: "$followers" }, 0] },
+          followingCount: { $cond: [{ $isArray: "$following" }, { $size: "$following" }, 0] },
+        },
+      },
+    ]);
 
     // Fans, unverified users and opted-out creators are never indexable
     if (!user || user.creator_verified !== true || user.hide_from_search === true || user.banned === true) {
@@ -22,7 +35,7 @@ const getCreatorSeo = async (req, res) => {
 
     const portfolio = await creators
       .findOne({ userid: String(user._id) })
-      .select("description city state hosttype creatorfiles updatedAt")
+      .select("description price city state hosttype timeava daysava tours creatorfiles updatedAt")
       .lean();
     if (!portfolio) return res.status(200).json({ ok: true, indexable: false });
 
@@ -32,6 +45,16 @@ const getCreatorSeo = async (req, res) => {
 
     const name = `${user.firstname || ""} ${user.lastname || ""}`.trim();
     const place = [portfolio.city, portfolio.state].filter(Boolean).join(", ");
+    const flat = (v) =>
+      []
+        .concat(v || [])
+        .flatMap((x) => String(x).split(/[\s,]+/))
+        .map((s) => s.trim())
+        .filter(Boolean);
+    const now = new Date();
+    const tours = (portfolio.tours || [])
+      .filter((t) => t?.endDate && new Date(t.endDate) >= now)
+      .map((t) => ({ city: t.city || "", state: t.state || "", startDate: t.startDate, endDate: t.endDate }));
 
     res.set("Cache-Control", "public, max-age=300");
     return res.status(200).json({
@@ -40,7 +63,15 @@ const getCreatorSeo = async (req, res) => {
       creator: {
         username: String(user.username || "").replace(/^@/, ""),
         name: name || String(user.username || "").replace(/^@/, ""),
-        description: String(portfolio.description || "").slice(0, 300),
+        description: String(portfolio.description || "").slice(0, 3000),
+        hosttype: String(portfolio.hosttype || ""),
+        price: (String(portfolio.price || "").match(/\d+(\.\d+)?/) || [""])[0],
+        bio: String(user.bio || "").slice(0, 1000),
+        followerCount: user.followerCount || 0,
+        followingCount: user.followingCount || 0,
+        days: flat(portfolio.daysava),
+        hours: flat(portfolio.timeava),
+        tours,
         location: place,
         photo: photo || null,
         updatedAt: portfolio.updatedAt || null,

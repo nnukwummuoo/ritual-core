@@ -19,10 +19,16 @@ const readPost = async (req, res) => {
     const sort = req.body.sort || 'newest';
     const sortStage = sort === 'oldest' ? { createdAt: 1 } : { createdAt: -1 };
 
+    // Optional paging ({ page, limit }). Without "limit" everything is returned (old behaviour).
+    const limitNum = Math.min(Math.max(parseInt(req.body.limit) || 0, 0), 100);
+    const pageNum = Math.max(parseInt(req.body.page) || 1, 1);
+    const paging = limitNum ? [{ $skip: (pageNum - 1) * limitNum }, { $limit: limitNum }] : [];
+
     // Use aggregation to join posts with user information
     const posts = await postdb.aggregate([
       { $match: { userid: userid } },
       { $sort: sortStage },
+      ...paging,
       {
         $lookup: {
           from: "userdbs",
@@ -68,6 +74,8 @@ const readPost = async (req, res) => {
       },
     ]);
 
+    const total = limitNum ? await postdb.countDocuments({ userid: userid }) : posts.length;
+
     // If posts is null or undefined, return an empty array instead of error
     if (!posts) {
       posts = [];
@@ -76,7 +84,9 @@ const readPost = async (req, res) => {
     return res.status(200).json({
       ok: true,
       message: `Posts for user ${userid}`,
-      post: withStableMediaItems(posts, req)
+      post: withStableMediaItems(posts, req),
+      total,
+      hasMore: limitNum ? pageNum * limitNum < total : false,
     });
   } catch (err) {
     return res.status(500).json({ ok: false, message: `${err.message}!` });

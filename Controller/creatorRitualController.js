@@ -115,11 +115,27 @@ const getUserRituals = async (req, res) => {
         await markExpiredRituals();
         const { userId } = req.params;
 
-        const rituals = await CreatorRitual.find({ userId })
+        const limit = Math.min(Math.max(parseInt(req.query.limit) || 0, 0), 100);
+        const page = Math.max(parseInt(req.query.page) || 1, 1);
+
+        let query = CreatorRitual.find({ userId })
             .sort({ createdAt: -1 })
             .select('_id title coverImage panels likes views comments createdAt expiresAt song isExpired');
+        if (limit) query = query.skip((page - 1) * limit).limit(limit);
 
-        return res.status(200).json({ ok: true, rituals });
+        const [rituals, total, sums] = await Promise.all([
+            query,
+            CreatorRitual.countDocuments({ userId }),
+            CreatorRitual.aggregate([{ $match: { userId } }, { $group: { _id: null, likes: { $sum: '$likes' } } }]),
+        ]);
+
+        return res.status(200).json({
+            ok: true,
+            rituals,
+            total,
+            totalLikes: sums[0]?.likes || 0,
+            hasMore: limit ? page * limit < total : false,
+        });
     } catch (err) {
         console.error('[CreatorRitual] getUserRituals error:', err);
         return res.status(500).json({ ok: false, message: err.message });

@@ -117,4 +117,46 @@ const getPublicPost = async (req, res) => {
   }
 };
 
-module.exports = { listPublicPosts, getPublicPost };
+// PUBLIC: GET /public-feed/user/:username?page=1&limit=20
+const listUserPosts = async (req, res) => {
+  const empty = { ok: true, posts: [], total: 0, page: 1, limit: 20 };
+  try {
+    const username = String(req.params.username || "").replace(/^@/, "");
+    if (!SAFE_NAME.test(username)) return res.status(200).json(empty);
+
+    const escaped = username.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const user = await userdb
+      .findOne({ username: new RegExp("^@?" + escaped + "$", "i") })
+      .select("username firstname lastname creator_verified hide_from_search banned")
+      .lean();
+    if (!user || user.creator_verified !== true || user.hide_from_search === true || user.banned === true) {
+      return res.status(200).json(empty);
+    }
+
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 20, 1), 100);
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const filter = {
+      userid: String(user._id),
+      isExclusive: { $ne: true },
+      content: { $type: "string", $ne: "" },
+    };
+
+    const [rows, total] = await Promise.all([
+      postdbs.find(filter).select("userid content createdAt").sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      postdbs.countDocuments(filter),
+    ]);
+
+    const counts = await countsFor(rows);
+    const clean = String(user.username || "").replace(/^@/, "");
+    const info = { username: clean, name: `${user.firstname || ""} ${user.lastname || ""}`.trim() || clean };
+    const posts = rows.map((p) => shape(p, info, counts, 600));
+
+    res.set("Cache-Control", "public, max-age=300");
+    return res.status(200).json({ ok: true, posts, total, page, limit });
+  } catch (err) {
+    console.error("public-feed user error:", err);
+    return res.status(200).json(empty);
+  }
+};
+
+module.exports = { listPublicPosts, getPublicPost, listUserPosts };
