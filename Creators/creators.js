@@ -74,9 +74,15 @@ city: {
       required: false,
     },
 
-    description: {
+   description: {
       type: String,
       required: false,
+    },
+
+    preferredLocation: {
+      type: String,
+      required: false,
+      default: "",
     },
 
     gender: {

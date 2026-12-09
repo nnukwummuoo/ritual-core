@@ -35,6 +35,7 @@ if (typeof tours === "string") {
   let timeava = data.timeava;
   let daysava = data.daysava;
    let hosttype = data.hosttype;
+  let preferredLocation = data.preferredLocation;
   let exclusiveContentEnabled = data.exclusiveContentEnabled;
   if (exclusiveContentEnabled !== undefined) {
     exclusiveContentEnabled = exclusiveContentEnabled === "true" || exclusiveContentEnabled === true;
@@ -219,7 +220,17 @@ currentuser.tours = tours;
     currentuser.timeava = timeava;
     currentuser.daysava = daysava;
       currentuser.hosttype = hosttype;
-    currentuser.exclusiveContentEnabled = exclusiveContentEnabled;
+   currentuser.exclusiveContentEnabled = exclusiveContentEnabled;
+
+    // undefined = field not sent, keep the old value. "" = creator cleared it.
+    if (preferredLocation !== undefined) {
+      currentuser.preferredLocation =
+        String(hosttype || "").toLowerCase() === "fan call"
+          ? ""
+          : String(preferredLocation).trim();
+    } else if (String(hosttype || "").toLowerCase() === "fan call") {
+      currentuser.preferredLocation = "";
+    }
 
     if (creatorfiles && creatorfiles.length > 0) {
       currentuser.creatorfiles = creatorfiles;

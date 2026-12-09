@@ -18,9 +18,22 @@ const markertdata = new Scheme(
       required: false,
     },
 
-    place: {
+   place: {
       type: String,
       required: false,
+    },
+
+    // Snapshot of the creator's preferred location when the request was made,
+    // and whether the fan replaced it with their own.
+    creatorPlace: {
+      type: String,
+      required: false,
+      default: "",
+    },
+    placeChanged: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
 
     userid: {

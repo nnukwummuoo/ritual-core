@@ -225,7 +225,9 @@ const getAllFanRequests = async (req, res) => {
           type: userType, // 'creator' or 'fan'
           date: request.date,
           time: request.time,
-          place: request.place,
+         place: request.place,
+          creatorPlace: request.creatorPlace || "",
+          placeChanged: request.placeChanged === true,
           status: request.status,
           price: request.price,
           timeRemaining,

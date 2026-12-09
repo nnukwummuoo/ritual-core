@@ -1,5 +1,6 @@
 const creators = require("../../Creators/creators");
 const userdb = require("../../Creators/userdb");
+const followerdb = require("../../Creators/followers");
 
 const SAFE_NAME = /^[A-Za-z0-9._-]+$/;
 
@@ -22,8 +23,7 @@ const getCreatorSeo = async (req, res) => {
           creator_verified: 1,
           hide_from_search: 1,
           banned: 1,
-          followerCount: { $cond: [{ $isArray: "$followers" }, { $size: "$followers" }, 0] },
-          followingCount: { $cond: [{ $isArray: "$following" }, { $size: "$following" }, 0] },
+          
         },
       },
     ]);
@@ -45,6 +45,10 @@ const getCreatorSeo = async (req, res) => {
 
     const name = `${user.firstname || ""} ${user.lastname || ""}`.trim();
     const place = [portfolio.city, portfolio.state].filter(Boolean).join(", ");
+    const [followerCount, followingCount] = await Promise.all([
+      followerdb.countDocuments({ userid: String(user._id) }),
+      followerdb.countDocuments({ followerid: String(user._id) }),
+    ]);
     const flat = (v) =>
       []
         .concat(v || [])
@@ -67,8 +71,8 @@ const getCreatorSeo = async (req, res) => {
         hosttype: String(portfolio.hosttype || ""),
         price: (String(portfolio.price || "").match(/\d+(\.\d+)?/) || [""])[0],
         bio: String(user.bio || "").slice(0, 1000),
-        followerCount: user.followerCount || 0,
-        followingCount: user.followingCount || 0,
+       followerCount,
+        followingCount,
         days: flat(portfolio.daysava),
         hours: flat(portfolio.timeava),
         tours,

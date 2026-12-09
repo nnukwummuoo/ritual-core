@@ -24,6 +24,10 @@ try {
   const timeava = data.timeava;
   const daysava = data.daysava;
   const hosttype = data.hosttype;
+  const preferredLocation =
+    String(hosttype || "").toLowerCase() === "fan call"
+      ? ""
+      : String(data.preferredLocation || "").trim();
   const exclusiveContentEnabled = data.exclusiveContentEnabled === undefined
     ? true
     : (data.exclusiveContentEnabled === "true" || data.exclusiveContentEnabled === true);
@@ -129,8 +133,9 @@ try {
       description,
       gender,
       timeava,
-      daysava,
+     daysava,
          hosttype,
+      preferredLocation,
       exclusiveContentEnabled,
     };
 
