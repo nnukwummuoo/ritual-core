@@ -106,17 +106,20 @@ const createLike = async (req, res) => {
         // After acceptance, they get extended based on type (10 days for Fan Call, 20 days for others)
         const bookingRef = await generateBookingRef();
 
-       const creatorPlace = String(creatoremail.preferredLocation || "").trim()
-        const chosenPlace = String(place || "").trim()
+      const creatorPlace = String(creatoremail.preferredLocation || "").trim()
+        const isLocationFixed =
+            creatoremail.locationFixed === true && !!creatorPlace && !normalizedType.includes("fan call")
+        // If the creator fixed the location, always use it, whatever the client sent.
+        const finalPlace = isLocationFixed ? creatorPlace : String(place || "").trim()
         const placeChanged =
-            !!creatorPlace && !!chosenPlace &&
-            chosenPlace.toLowerCase() !== creatorPlace.toLowerCase()
+            !!creatorPlace && !!finalPlace &&
+            finalPlace.toLowerCase() !== creatorPlace.toLowerCase()
 
         let requests = {
             userid,
             creator_portfolio_id,
             type,
-            place,
+            place: finalPlace,
             creatorPlace,
             placeChanged,
             time,

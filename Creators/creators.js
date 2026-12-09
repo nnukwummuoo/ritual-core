@@ -79,10 +79,17 @@ city: {
       required: false,
     },
 
-    preferredLocation: {
+   preferredLocation: {
       type: String,
       required: false,
       default: "",
+    },
+
+    // true = fans cannot change the preferred location when booking
+    locationFixed: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
 
     gender: {

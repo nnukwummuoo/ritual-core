@@ -122,6 +122,7 @@ currentuser = await creators.findOne({
       daysava: currentuser.daysava.join(" "),
    hosttype: currentuser.hosttype,
       preferredLocation: currentuser.preferredLocation || "",
+        locationFixed: currentuser.locationFixed === true,
       exclusiveContentEnabled: currentuser.exclusiveContentEnabled,
       userid: currentuser.userid,
       add: added,

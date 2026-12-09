@@ -28,6 +28,9 @@ try {
     String(hosttype || "").toLowerCase() === "fan call"
       ? ""
       : String(data.preferredLocation || "").trim();
+  const locationFixed =
+    !!preferredLocation &&
+    (data.locationFixed === true || data.locationFixed === "true");
   const exclusiveContentEnabled = data.exclusiveContentEnabled === undefined
     ? true
     : (data.exclusiveContentEnabled === "true" || data.exclusiveContentEnabled === true);
@@ -136,6 +139,7 @@ try {
      daysava,
          hosttype,
       preferredLocation,
+       locationFixed,
       exclusiveContentEnabled,
     };
 

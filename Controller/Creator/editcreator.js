@@ -36,6 +36,7 @@ if (typeof tours === "string") {
   let daysava = data.daysava;
    let hosttype = data.hosttype;
   let preferredLocation = data.preferredLocation;
+   let locationFixed = data.locationFixed;
   let exclusiveContentEnabled = data.exclusiveContentEnabled;
   if (exclusiveContentEnabled !== undefined) {
     exclusiveContentEnabled = exclusiveContentEnabled === "true" || exclusiveContentEnabled === true;
@@ -222,14 +223,21 @@ currentuser.tours = tours;
       currentuser.hosttype = hosttype;
    currentuser.exclusiveContentEnabled = exclusiveContentEnabled;
 
+    const isFanCallType = String(hosttype || "").toLowerCase() === "fan call";
+
     // undefined = field not sent, keep the old value. "" = creator cleared it.
     if (preferredLocation !== undefined) {
-      currentuser.preferredLocation =
-        String(hosttype || "").toLowerCase() === "fan call"
-          ? ""
-          : String(preferredLocation).trim();
-    } else if (String(hosttype || "").toLowerCase() === "fan call") {
+      currentuser.preferredLocation = isFanCallType ? "" : String(preferredLocation).trim();
+    } else if (isFanCallType) {
       currentuser.preferredLocation = "";
+    }
+
+    if (locationFixed !== undefined) {
+      currentuser.locationFixed = locationFixed === true || locationFixed === "true";
+    }
+    // A fixed flag only makes sense when there is a location (and not for Fan call)
+    if (isFanCallType || !currentuser.preferredLocation) {
+      currentuser.locationFixed = false;
     }
 
     if (creatorfiles && creatorfiles.length > 0) {
