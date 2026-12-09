@@ -3,16 +3,17 @@ const router = express.Router();
 const controller = require("../../../Controller/withdrawRequest/withdraw.controller");
 const verifyJwt = require("../../../Middleware/verify");
 const isAdmin = require("../../../Middleware/isAdmin");
+const requireCreatorVerified = require("../../../Middleware/requireCreatorVerified");
 
 
-router.post("/", verifyJwt, controller.handleWithdrawRequest); // normal user can request
+router.post("/", verifyJwt, requireCreatorVerified, controller.handleWithdrawRequest); // verified creators only
 
 // Only admin can perform the following:
 router.get("/", verifyJwt, isAdmin, controller.getAllWithdrawRequests);
 // 👇 NEW route for getting all withdrawal requests by user (must come before /:id)
-router.get("/all/:userId", verifyJwt, controller.getAllWithdrawRequestsByUserId);
+router.get("/all/:userId", verifyJwt, requireCreatorVerified, controller.getAllWithdrawRequestsByUserId);
 // 👇 NEW route for polling the withdraw status
-router.get("/status/:userId", verifyJwt, controller.getWithdrawStatusByUserId);
+router.get("/status/:userId", verifyJwt, requireCreatorVerified, controller.getWithdrawStatusByUserId);
 // 👇 Temporary route to check admin status
 router.get("/check-admin", verifyJwt, controller.checkAdminStatus);
 router.get("/:id", verifyJwt, isAdmin, controller.getWithdrawRequestById);
