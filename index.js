@@ -175,6 +175,7 @@ app.use("/getprofilebyid", require("./routes/api/profile/Profile"));
 app.use("/getverifycreator", require("./routes/api/creator/getlivecreator"));
 app.use("/getcreatorbyportfolioid", require("./routes/api/creator/getcreatorbyportfolioid"));
 app.use("/sitemap-creators", require("./routes/api/creator/sitemapCreators"));
+app.use("/public-creators", require("./routes/api/creator/publicCreators"));
 const searchVisibilityRoutes = require("./routes/api/creator/searchVisibility");
 app.use("/creator-seo", searchVisibilityRoutes.seoRouter);
 app.use("/creator-search-visibility", searchVisibilityRoutes.visibilityRouter);
