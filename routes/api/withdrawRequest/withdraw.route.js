@@ -17,7 +17,7 @@ router.get("/status/:userId", verifyJwt, requireCreatorVerified, controller.getW
 // 👇 Temporary route to check admin status
 router.get("/check-admin", verifyJwt, controller.checkAdminStatus);
 router.get("/:id", verifyJwt, isAdmin, controller.getWithdrawRequestById);
-router.patch("/:id/pay",  controller.markAsPaid);
+router.patch("/:id/pay", verifyJwt, isAdmin, controller.markAsPaid);
 router.delete("/:id", verifyJwt, isAdmin, controller.deleteWithdrawRequest);
 // In your withdrawRequest routes
 
