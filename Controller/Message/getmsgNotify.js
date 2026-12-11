@@ -118,7 +118,7 @@ const MsgNotify = async (req, res) => {
       if (userInfo && conversation.latestMessage) {
         const messageData = {
           id: conversation.latestMessage._id,
-          content: (conversation.latestMessage.isPPV && !conversation.latestMessage.unlockedBy?.includes(userid) && conversation.latestMessage.fromid !== userid) ? "LOCKED_MESSAGE" : conversation.latestMessage.content,
+          content: (conversation.latestMessage.isPPV && !conversation.latestMessage.unlockedBy?.includes(userid) && conversation.latestMessage.fromid !== userid) ? "LOCKED_MESSAGE" : (conversation.latestMessage.coin ? `🪙 ${conversation.latestMessage.content} Gold` : conversation.latestMessage.content),
           date: conversation.latestMessage.date,
           fromid: conversation.latestMessage.fromid,
           toid: conversation.latestMessage.toid,

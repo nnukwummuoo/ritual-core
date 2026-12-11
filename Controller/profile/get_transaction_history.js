@@ -70,6 +70,7 @@ const getTransactionHistory = async (req, res) => {
         details.includes("exclusive post") ||
         // Exclusive content earnings (creator receives) - updated from post to content
         details.includes("exclusive content sale") ||
+         details.includes("Gold gift") ||
         details.includes("exclusive content") ||
         details.includes("exclusive sale") ||
         // PPV message transactions

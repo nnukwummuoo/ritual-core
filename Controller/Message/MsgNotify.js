@@ -110,7 +110,7 @@ const MsgNotify = async (req, res) => {
         
         notify.push({
           id: latestMessage._id,
-          content: latestMessage.content,
+          content: latestMessage.coin ? `🪙 ${latestMessage.content} Gold` : latestMessage.content,
           date: latestMessage.date,
           fromid: latestMessage.fromid,
           toid: latestMessage.toid,

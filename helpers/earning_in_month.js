@@ -22,6 +22,7 @@ let monthly_earning = async (userid)=>{
      details.includes("exclusive post sale") ||
      details.includes("exclusive post") ||
      details.includes("exclusive content sale") ||
+     details.includes("Gold gift") ||
      details.includes("exclusive content") ||
      details.includes("exclusive sale") ||
      detailsLower.includes("withdrawal") ||

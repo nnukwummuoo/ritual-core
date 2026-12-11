@@ -237,7 +237,7 @@ app.use(
   "/statistics/monthly",
   require("./routes/api/profile/get_statisticsByMonth")
 );
-app.use("/giftcreator", require("./routes/api/chat/giftGold"));
+
 app.use("/topup", require("./routes/api/profile/topup"));
 app.use("/getallusers", require("./routes/api/Admin/getallusers"));
 app.use("/deleteuser", require("./routes/api/Admin/deleteuser"));
@@ -302,6 +302,7 @@ app.use("/api", require("./routes/api/trackVisitor"));
 
 // Pay Per View Routes
 app.use("/api/ppv", require("./routes/api/ppv/ppvRoutes"));
+app.use("/api/chat-gold", require("./routes/api/chat/chatGold"));
 app.use("/api/referral", require("./routes/api/referral/getReferralInfo"));
 app.use("/api/referral/admin/analytics", require("./routes/api/referral/getAdminReferralAnalytics"));
 app.use("/api/admin", require("./routes/admin/deviceStatsRoutes"));
@@ -458,7 +459,7 @@ io.on("connection", (socket) => {
 
       let info = await MYID(newdata.fromid);
 
-      const data = { ...newdata, ...info };
+     const data = { ...newdata, ...info, coin: false }; // Gold messages only come from /api/chat-gold
       const savedMsg = await Livechats({ ...data });
 
       // Include the database _id in the data being broadcasted
