@@ -70,6 +70,16 @@ const markertdata = new Scheme({
         default: []
     }],
 
+    // Read receipt (persisted so the "Seen" state survives refresh)
+    seen: {
+        type: Boolean,
+        default: false
+    },
+    seenAt: {
+        type: String,
+        required: false
+    },
+
 
 
 })

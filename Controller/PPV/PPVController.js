@@ -136,8 +136,18 @@ const unlockMessage = async (req, res) => {
         }
 
         // Mark as unlocked
-        message.unlockedBy.push(userid);
+       message.unlockedBy.push(userid);
         await message.save();
+
+        // Tell the creator, live, which exact PPV was bought
+        const io = req.app.get("io");
+        if (io) {
+            io.to(`user_${message.fromid}`).emit("ppv_purchased", {
+                messageId: String(message._id),
+                date: message.date,
+                buyerId: String(userid),
+            });
+        }
 
         return res.status(200).json({ ok: true, message: "Message unlocked successfully", content: message.content, files: message.files });
 

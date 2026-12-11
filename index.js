@@ -20,6 +20,7 @@ const verifyJwt = require("./Middleware/verify");
 const checkuser = require("./utiils/useractive");
 const userdisconnect = require("./utiils/userdisconnect");
 const Livechats = require("./utiils/createlivechat");
+const messagedb = require("./Creators/message");
 const getnotify = require("./utiils/getnotification");
 let sendEmail = require("./utiils/sendEmailnot");
 const MYID = require("./utiils/Getmyname");
@@ -487,6 +488,25 @@ io.on("connection", (socket) => {
 
     } catch (error) {
       console.error("❌ [BACKEND] Error processing message:", error);
+    }
+  });
+
+  // Receiver has the chat open and just got a new message → mark it seen
+  socket.on("mark_seen", async (data) => {
+    try {
+      const { fromUserId, readerId } = data || {};
+      if (!fromUserId || !readerId) return;
+
+      const r = await messagedb.updateMany(
+        { fromid: String(fromUserId), toid: String(readerId), seen: { $ne: true } },
+        { $set: { seen: true, seenAt: Date.now().toString(), notify: false } }
+      );
+
+      if (r.modifiedCount > 0) {
+        io.to(`user_${fromUserId}`).emit("messages_seen", { readerId: String(readerId) });
+      }
+    } catch (e) {
+      console.error("mark_seen error:", e.message);
     }
   });
 

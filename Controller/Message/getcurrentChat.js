@@ -88,6 +88,19 @@ const getcurrentChat = async (req, res) => {
       return value.notify === true && String(value.toid) === String(clientid);
     });
 
+    // Mark everything the other person sent me as SEEN (persisted)
+    const seenResult = await messagedb.updateMany(
+      { fromid: userid, toid: clientid, seen: { $ne: true } },
+      { $set: { seen: true, seenAt: Date.now().toString(), notify: false } }
+    );
+
+    // Tell the sender in real time that I opened the chat
+    if (seenResult.modifiedCount > 0) {
+      const io = req.app.get("io");
+      if (io) {
+        io.to(`user_${userid}`).emit("messages_seen", { readerId: String(clientid) });
+      }
+    }
 
     if (unviewing.length > 0) {
       // OPTIMIZED: Batch update instead of individual saves
@@ -169,7 +182,14 @@ const getcurrentChat = async (req, res) => {
           // PPV Fields
           isPPV: message.isPPV || false,
           ppvPrice: message.ppvPrice || 0,
-          isLocked: isLocked,
+         isLocked: isLocked,
+          // single check stays until this is true (legacy read messages count as seen)
+          seen: message.seen === true || message.notify === false,
+          // creator side: did the receiver buy this PPV?
+          ppvPurchased: !!(
+            message.isPPV &&
+            (message.unlockedBy || []).map(String).includes(String(message.toid))
+          ),
           _id: message._id
         };
       }
