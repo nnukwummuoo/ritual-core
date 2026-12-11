@@ -122,6 +122,7 @@ const createLike = async (req, res) => {
             place: finalPlace,
             creatorPlace,
             placeChanged,
+            locationFixed: isLocationFixed,
             time,
             status: "request",
             date,

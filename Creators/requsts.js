@@ -36,6 +36,12 @@ const markertdata = new Scheme(
       default: false,
     },
 
+    locationFixed: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+
     userid: {
       type: String,
       required: true,

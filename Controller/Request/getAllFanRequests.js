@@ -228,6 +228,7 @@ const getAllFanRequests = async (req, res) => {
          place: request.place,
           creatorPlace: request.creatorPlace || "",
           placeChanged: request.placeChanged === true,
+           locationFixed: request.locationFixed === true,
           status: request.status,
           price: request.price,
           timeRemaining,
