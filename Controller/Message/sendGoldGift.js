@@ -95,12 +95,8 @@ const sendGoldGift = async (req, res) => {
 
     // 2) Credit the creator + record everything. Undo the debit if anything fails.
     const date = String(Date.now());
-    const senderTag = sender.username
-      ? (String(sender.username).startsWith("@") ? sender.username : `@${sender.username}`)
-      : sender.firstname || "A fan";
-    const receiverTag = receiver.username
-      ? (String(receiver.username).startsWith("@") ? receiver.username : `@${receiver.username}`)
-      : receiver.firstname || "creator";
+   const senderTag = sender.firstname || "A fan";
+    const receiverTag = receiver.firstname || "the creator";
 
     let creditedUser = false;
     let creditedCreator = false;

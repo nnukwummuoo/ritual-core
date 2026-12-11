@@ -123,15 +123,15 @@ const unlockMessage = async (req, res) => {
             // 3. Database Notification for Sender
             await admindb.create({
                 userid: message.fromid,
-                message: `${viewer.username || viewer.firstname} purchased your PPV message`,
+                message: `${viewer.firstname || "Someone"} purchased your PPV message`,
                 seen: false
             });
 
             // 4. Send Push Notification to Sender
             await pushMessageNotification(
                 message.fromid,
-                `${viewer.username || viewer.firstname} purchased your PPV message`,
-                viewer.username || viewer.firstname
+                `${viewer.firstname || "Someone"} purchased your PPV message`,
+                viewer.firstname || "Someone"
             );
         }
 

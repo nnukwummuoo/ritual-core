@@ -161,7 +161,8 @@ const likeRitual = async (req, res) => {
 
         if (!alreadyLiked && ritual.userId && ritual.userId !== userId) {
             try {
-                const displayName = username || 'Someone';
+                const actor = await userdb.findById(userId).select('firstname').lean();
+                const displayName = actor?.firstname || 'Someone';
                 await admindb.create({
                     userid: ritual.userId,
                     message: `${displayName} liked your Ritual "${ritual.title}"`,

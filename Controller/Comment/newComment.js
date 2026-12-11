@@ -52,7 +52,7 @@ const createComment = async (req, res) => {
       if (commenter) {
         await admindb.create({
           userid: postuser.userid,
-          message: `${commenter.firstname} ${commenter.lastname} commented on your post`,
+          message: `${commenter.firstname} commented on your post`,
           seen: false
         });
       }

@@ -128,7 +128,7 @@ const createLike = async (req, res) => {
       if (liker) {
         await admindb.create({
           userid: postuser.userid,
-          message: `${liker.firstname} ${liker.lastname} liked your post`,
+          message: `${liker.firstname} liked your post`,
           seen: false
         });
       }

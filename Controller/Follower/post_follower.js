@@ -40,7 +40,7 @@ const createCreator = async (req,res)=>{
        
         let respond = {
             userid:userid,
-            message:`${client.firstname} ${client.lastname} followed you`,
+            message:`${client.firstname} followed you`,
             seen:false
         }
 
@@ -53,7 +53,7 @@ const createCreator = async (req,res)=>{
 
         await followerdb.create(follow)
         await sendEmail(userid, "you have new follower")
-        await pushActivityNotification(userid, `${client.firstname} ${client.lastname} followed you`, "follow")
+        await pushActivityNotification(userid, `${client.firstname} followed you`, "follow")
 
         // No need to sync userdb arrays - followers collection is the single source of truth
 
