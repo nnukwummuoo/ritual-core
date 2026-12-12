@@ -7,6 +7,26 @@ const creatordb = require("../../../Creators/creators");
 const userdb = require("../../../Creators/userdb");
 const { runCreatorRanking } = require("../../../jobs/creatorRankingJob");
 const { rankCompare, legacyCompare, liveScore, normViews } = require("../../../helpers/creatorRanking");
+const { loadRankingConfig, saveRankingConfig, DEFAULTS } = require("../../../helpers/rankingConfig");
+
+// Read / save the ranking settings (admin page)
+router.get("/settings", verifyJwt, isAdmin, async (req, res) => {
+  try {
+    const config = await loadRankingConfig();
+    res.json({ ok: true, config, defaults: DEFAULTS });
+  } catch (e) {
+    res.status(500).json({ ok: false, message: e.message });
+  }
+});
+
+router.put("/settings", verifyJwt, isAdmin, async (req, res) => {
+  try {
+    const config = await saveRankingConfig(req.body || {});
+    res.json({ ok: true, config });
+  } catch (e) {
+    res.status(500).json({ ok: false, message: e.message });
+  }
+});
 
 // Run the job now (so you don't wait until 03:00 the first time)
 router.post("/run", verifyJwt, isAdmin, async (req, res) => {

@@ -1368,8 +1368,9 @@ mongoose.connection.once("open", () => {
   scheduleRitualExpiry();
 
   // Nightly creator ranking scores
-  const { scheduleCreatorRanking } = require('./jobs/creatorRankingJob');
+ const { scheduleCreatorRanking } = require('./jobs/creatorRankingJob');
   scheduleCreatorRanking();
+  require('./helpers/rankingConfig').startRankingConfigRefresh();
 
 
   server.listen(PORT, '0.0.0.0', () => {

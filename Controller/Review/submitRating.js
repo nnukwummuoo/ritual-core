@@ -3,6 +3,7 @@ const userdb = require("../../Creators/userdb");
 const creatorsdb = require("../../Creators/creators");
 const admindb = require("../../Creators/admindb");
 const { pushmessage } = require("../../utiils/sendPushnot");
+const { getViewer, canViewVipContent } = require("../../utiils/viewerAccess");
 
 // Submit a rating and feedback for a completed request
 // Can be fan rating creator OR creator rating fan
@@ -379,12 +380,17 @@ exports.getAllCreatorRatings = async (req, res) => {
       1: ratings.filter(r => r.rating === 1).length
     };
 
+   // Reviews and the review count are VIP/admin only.
+    // Everyone else still gets the star average, but no list and no number.
+    const canView = await canViewVipContent(getViewer(req));
+    res.set("Cache-Control", "private, no-store");
     const response = {
       ok: true,
-      ratings,
-      totalRatings,
+      locked: !canView,
+      ratings: canView ? ratings : [],
+      totalRatings: canView ? totalRatings : 0,
       averageRating: Math.round(averageRating * 10) / 10, // Round to 1 decimal place
-      ratingCounts
+      ratingCounts: canView ? ratingCounts : {}
     };
     
     
@@ -482,12 +488,17 @@ exports.getAllUserRatings = async (req, res) => {
       1: ratings.filter(r => r.rating === 1).length
     };
 
+  // Reviews and the review count are VIP/admin only.
+    // Everyone else still gets the star average, but no list and no number.
+    const canView = await canViewVipContent(getViewer(req));
+    res.set("Cache-Control", "private, no-store");
     const response = {
       ok: true,
-      ratings,
-      totalRatings,
+      locked: !canView,
+      ratings: canView ? ratings : [],
+      totalRatings: canView ? totalRatings : 0,
       averageRating: Math.round(averageRating * 10) / 10, // Round to 1 decimal place
-      ratingCounts
+      ratingCounts: canView ? ratingCounts : {}
     };
     
     return res.status(200).json(response);
@@ -593,12 +604,17 @@ exports.getCreatorRatings = async (req, res) => {
       1: ratings.filter(r => r.rating === 1).length
     };
 
+   // Reviews and the review count are VIP/admin only.
+    // Everyone else still gets the star average, but no list and no number.
+    const canView = await canViewVipContent(getViewer(req));
+    res.set("Cache-Control", "private, no-store");
     const response = {
       ok: true,
-      ratings,
-      totalRatings,
+      locked: !canView,
+      ratings: canView ? ratings : [],
+      totalRatings: canView ? totalRatings : 0,
       averageRating: Math.round(averageRating * 10) / 10, // Round to 1 decimal place
-      ratingCounts
+      ratingCounts: canView ? ratingCounts : {}
     };
     
     return res.status(200).json(response);

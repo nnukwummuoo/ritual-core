@@ -15,6 +15,16 @@ const globalSettingsSchema = new Schema({
     isNewestCreatorsFirst: {
         type: Boolean,
         default: false
+    },
+    // Ranking system (edited from the admin page)
+    rankingMode: {
+        type: String,
+        enum: ['shadow', 'live'],
+        default: 'shadow'
+    },
+    rankingConfig: {
+        type: Schema.Types.Mixed,
+        default: {}
     }
 }, { timestamps: true });
 

@@ -1,6 +1,7 @@
 const reviewdb = require("../../Creators/review")
 const userdb = require("../../Creators/userdb")
 const userphotodb = require("../../Creators/usercomplete")
+const { getViewer, canViewVipContent } = require("../../utiils/viewerAccess");
 
 const createLike = async (req,res)=>{
 
@@ -11,8 +12,9 @@ const createLike = async (req,res)=>{
     }
    
     try{
-         // Debug: Check all ratings in database
-         let allRatings = await reviewdb.find({}).exec()
+        if (!(await canViewVipContent(getViewer(req)))) {
+              return res.status(200).json({"ok":true, locked:true, reviews:[]})
+         }
        
          // Fetch 5-star ratings from request cards for this creator
          let ratings = await reviewdb.find({creatorId: creator_portfolio_id}).sort({createdAt: -1}).exec()
