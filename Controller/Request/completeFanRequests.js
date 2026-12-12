@@ -7,6 +7,7 @@ let sendEmail = require("../../utiils/sendEmailnot");
 let { pushActivityNotification } = require("../../utiils/sendPushnot");
 const { emitFanRequestStatusUpdate } = require('../../utils/socket');
 const { getRequestRole } = require("../../utiils/requestActor");
+const recordBookingOutcome = require("../../utiils/recordBookingOutcome");
 
 const completeFanRequest = async (req, res) => {
   const {
@@ -89,10 +90,13 @@ const completeFanRequest = async (req, res) => {
       });
     }
 
-    // 5. Mark request as completed and paid
+   // 5. Mark request as completed and paid
     request.status = "completed";
     request.paid = true;
     await request.save();
+
+    // Reliability log: fan release OR admin (Support) release both count as completed
+    await recordBookingOutcome(request, "completed", { completedBy: role });
 
     // 6. Deduct from user's pending
     user.pending = String(userPending - transferAmount);

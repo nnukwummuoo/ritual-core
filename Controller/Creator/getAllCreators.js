@@ -1,7 +1,7 @@
 const creators = require("../../Creators/creators");
 const GlobalSettings = require("../../Creators/GlobalSettings");
-
 const userdb = require("../../Creators/userdb");
+const { applyRanking } = require("../../helpers/creatorRanking");
 
 const NEW_BADGE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const isWithinNewBadgeWindow = (firstPortfolioCreatedAt) =>
@@ -53,6 +53,7 @@ const getAllCreators = async (req, res) => {
         vipEndDate: creator.vipEndDate || null,
         isOnline: creator.isOnline || false,
         views: creator.views || 0,
+         rankScore: creator.rankScore || 0,
         isFollowing: false,
         // Server-computed, permanent — tied to the account's very first ever
         // portfolio, never resets on delete/recreate, ignores client storage.
@@ -72,17 +73,8 @@ const getAllCreators = async (req, res) => {
         return dateB - dateA;
       });
     } else {
-      // Default sorting: Online > Views
-      host.sort((a, b) => {
-        // Priority 1: Online creators first
-        if (a.isOnline && !b.isOnline) return -1;
-        if (!a.isOnline && b.isOnline) return 1;
-
-        // Priority 2: Most views (highest first)
-        const viewsA = a.views || 0;
-        const viewsB = b.views || 0;
-        return viewsB - viewsA;
-      });
+      // Blended ranking (RANKING_MODE=live) or legacy Online > Views (default)
+      applyRanking(host);
     }
 
     return res.status(200).json({

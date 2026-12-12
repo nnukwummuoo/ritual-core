@@ -7,6 +7,7 @@ let sendEmail = require("../../utiils/sendEmailnot");
 let { pushActivityNotification } = require("../../utiils/sendPushnot");
 const { emitFanRequestStatusUpdate } = require('../../utils/socket');
 const { getRequestRole } = require("../../utiils/requestActor");
+const recordBookingOutcome = require("../../utiils/recordBookingOutcome");
 
 const cancelFanRequest = async (req, res) => {
   const { id } = req.body;
@@ -72,6 +73,12 @@ const cancelFanRequest = async (req, res) => {
       } else {
         console.warn(`⚠️  Pending (${clientpending}) less than refund amount (${refundAmount}) for cancelled request ${id}`);
       }
+    }
+
+    // Only a CREATOR cancelling an ACCEPTED booking counts against them.
+    // Fan withdrawing a pending request, admin cancels, and pending declines are never counted.
+    if (role === "creator" && request.status === "accepted") {
+      await recordBookingOutcome(request, "creator_cancelled");
     }
 
     const deletedRequest = await requestdb.findByIdAndDelete(id).exec();

@@ -4,6 +4,7 @@ const creatordb = require("../../Creators/creators");
 const postdb = require("../../Creators/post");
 const photodb = require("../../Creators/usercomplete");
 const GlobalSettings = require("../../Creators/GlobalSettings");
+const { applyRanking, normViews } = require("../../helpers/creatorRanking");
 
 /**
  * @desc Get users with most fans (followers)
@@ -96,12 +97,8 @@ exports.getCreatorsWithMostViews = async (req, res) => {
         return dateB - dateA;
       });
     } else {
-      // Default: Sort by views array length (most views first)
-      creators.sort((a, b) => {
-        const aViews = Array.isArray(a.views) ? a.views.length : 0;
-        const bViews = Array.isArray(b.views) ? b.views.length : 0;
-        return bViews - aViews;
-      });
+     // Blended ranking (RANKING_MODE=live) or legacy views-only (default)
+      applyRanking(creators, (a, b) => normViews(b.views) - normViews(a.views));
     }
 
     // Limit after sorting

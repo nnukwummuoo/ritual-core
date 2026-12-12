@@ -137,6 +137,12 @@ city: {
       type: Schema.Types.Mixed,
       default: {},
     },
+    // Ranking (written nightly by jobs/creatorRankingJob.js)
+    rankScore: { type: Number, default: 0, index: true },
+    rankBoost: { type: Number, default: 0 },
+    rankStats: { type: Schema.Types.Mixed, default: {} },
+    rankUpdatedAt: { type: Date },
+    
     followers: {
       type: [String],
       default: [],

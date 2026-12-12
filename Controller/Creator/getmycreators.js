@@ -1,4 +1,5 @@
 const creators = require("../../Creators/creators");
+const { applyRanking } = require("../../helpers/creatorRanking");
 
 const getMyCreators = async (req, res) => {
   const userid = req.body.userid;
@@ -37,6 +38,7 @@ const getMyCreators = async (req, res) => {
         document: creator.document,
         createdAt: creator.createdAt,
         views: creator.views || 0,
+         rankScore: creator.rankScore || 0,
         isOnline: creator.isOnline || false,
       };
     });
@@ -54,21 +56,8 @@ const getMyCreators = async (req, res) => {
         return dateB - dateA;
       });
     } else {
-      // Default sorting logic (if any specific to 'my creators' or generic)
-      // For consistency, we can apply the same Online > Views if desired, 
-      // or just leave it as DB order (which is effectively arbitrary or insertion order).
-      // Given the user wants a toggle, we'll apply the default sort here too if they want it "off".
-
-      host.sort((a, b) => {
-        // Priority 1: Online creators first
-        if (a.isOnline && !b.isOnline) return -1;
-        if (!a.isOnline && b.isOnline) return 1;
-
-        // Priority 2: Most views (highest first)
-        const viewsA = a.views || 0;
-        const viewsB = b.views || 0;
-        return viewsB - viewsA;
-      });
+     // Blended ranking (RANKING_MODE=live) or legacy Online > Views (default)
+      applyRanking(host);
     }
 
     return res.status(200).json({ ok: true, message: "Creators Fetched successfully", host });

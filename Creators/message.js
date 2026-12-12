@@ -84,4 +84,9 @@ const markertdata = new Scheme({
 
 })
 
+// Fast lookups for chat history, reply-rate stats and ranking
+markertdata.index({ toid: 1, date: -1 });
+markertdata.index({ fromid: 1, date: -1 });
+markertdata.index({ fromid: 1, toid: 1, seen: 1 });
+
 module.exports = mongoose.model('Message', markertdata);

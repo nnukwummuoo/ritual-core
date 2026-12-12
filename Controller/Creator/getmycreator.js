@@ -1,5 +1,6 @@
 const creators = require("../../Creators/creators");
 const userdb = require("../../Creators/userdb");
+const { applyRanking } = require("../../helpers/creatorRanking");
 
 const getMyCreator = async (req, res) => {
   const userid = req.body?.userid;
@@ -104,6 +105,7 @@ const getMyCreator = async (req, res) => {
         vipEndDate: vipStatus.vipEndDate,
         // Include views count
         views: creator.views ? creator.views.length : 0,
+          rankScore: creator.rankScore || 0,
         // Include online status
         isOnline: isOnline,
         // Include following status
@@ -127,17 +129,8 @@ const getMyCreator = async (req, res) => {
         return dateB - dateA;
       });
     } else {
-      // Default sorting: Online > Views
-      host.sort((a, b) => {
-        // Priority 1: Online creators first
-        if (a.isOnline && !b.isOnline) return -1;
-        if (!a.isOnline && b.isOnline) return 1;
-
-        // Priority 2: Most views (highest first)
-        const viewsA = a.views || 0;
-        const viewsB = b.views || 0;
-        return viewsB - viewsA;
-      });
+      // Blended ranking (RANKING_MODE=live) or legacy Online > Views (default)
+      applyRanking(host);
     }
 
     return res

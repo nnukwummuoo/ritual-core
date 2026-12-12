@@ -5,6 +5,7 @@ const historydb = require("../../Creators/mainbalance");
 const admindb = require("../../Creators/admindb");
 let sendEmail = require("../../utiils/sendEmailnot");
 let { pushActivityNotification, pushAdminNotification } = require("../../utiils/sendPushnot");
+const recordBookingOutcome = require("../../utiils/recordBookingOutcome");
 
 const refundUser = async (request, hostType) => {
   const user = await userdb.findOne({ _id: request.userid }).exec();
@@ -129,8 +130,16 @@ const expiredOtherRequests = await requestdb.find({
 
   for (const request of allExpiredRequests) {
     try {
+     const wasAccepted = request.status === "accepted";
+
       request.status = "expired";
       await request.save();
+
+      // Accepted booking that ran out the clock (fan refunded) = creator no-show.
+      // Pending requests nobody answered are NOT a booking, so they're not counted.
+      if (wasAccepted) {
+        await recordBookingOutcome(request, "expired_no_show");
+      }
 
       const hostType = request.type || "Fan meet";
       const isFanCall = request.type === "Fan call";

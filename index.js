@@ -177,6 +177,7 @@ app.use("/getverifycreator", require("./routes/api/creator/getlivecreator"));
 app.use("/getcreatorbyportfolioid", require("./routes/api/creator/getcreatorbyportfolioid"));
 app.use("/sitemap-creators", require("./routes/api/creator/sitemapCreators"));
 app.use("/public-creators", require("./routes/api/creator/publicCreators"));
+app.use("/creator-reputation", require("./routes/api/creator/creatorReputation"));
 const searchVisibilityRoutes = require("./routes/api/creator/searchVisibility");
 app.use("/creator-seo", searchVisibilityRoutes.seoRouter);
 app.use("/creator-search-visibility", searchVisibilityRoutes.visibilityRouter);
@@ -300,6 +301,7 @@ app.use("/api/reports", require("./routes/api/reportRoutes"));
 app.use("/api/push", require("./routes/api/pushTest"));
 app.use("/api/push", require("./routes/api/pushTest"));
 app.use("/api", require("./routes/api/trackVisitor"));
+app.use("/creator-ranking", require("./routes/api/creator/creatorRanking"));
 
 // Pay Per View Routes
 app.use("/api/ppv", require("./routes/api/ppv/ppvRoutes"));
@@ -1364,6 +1366,10 @@ mongoose.connection.once("open", () => {
   // Start RitualExpiry management cron jobs
   const { scheduleRitualExpiry } = require('./jobs/ritualExpiryScheduler');
   scheduleRitualExpiry();
+
+  // Nightly creator ranking scores
+  const { scheduleCreatorRanking } = require('./jobs/creatorRankingJob');
+  scheduleCreatorRanking();
 
 
   server.listen(PORT, '0.0.0.0', () => {
