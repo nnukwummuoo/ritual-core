@@ -6,9 +6,10 @@ const admindb = require("../../Creators/admindb");
 let sendEmail = require("../../utiils/sendEmailnot");
 let { pushActivityNotification } = require("../../utiils/sendPushnot");
 const { emitFanRequestStatusUpdate } = require('../../utils/socket');
+const { getRequestRole } = require("../../utiils/requestActor");
 
 const cancelFanRequest = async (req, res) => {
-  const { id, userid, creator_portfolio_id } = req.body;
+  const { id } = req.body;
 
   if (!id) {
     return res.status(400).json({ ok: false, message: "Request ID invalid" });
@@ -19,6 +20,21 @@ const cancelFanRequest = async (req, res) => {
     if (!request) {
       return res.status(404).json({ ok: false, message: "Request not found." });
     }
+
+    const role = await getRequestRole(req, request);
+    if (!role) {
+      return res.status(403).json({ ok: false, message: "You are not allowed to cancel this request." });
+    }
+    if (role === "fan" && request.status !== "request") {
+      return res.status(403).json({
+        ok: false,
+        message: "Once a creator accepts your request, only the creator can cancel it."
+      });
+    }
+
+    // Always use the real owner ids from the request, never from the body
+    const userid = String(request.userid);
+    const creator_portfolio_id = request.creator_portfolio_id;
 
     if (["cancelled", "completed", "expired"].includes(request.status)) {
       return res.status(400).json({

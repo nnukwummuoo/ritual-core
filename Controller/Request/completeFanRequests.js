@@ -6,6 +6,7 @@ const admindb = require("../../Creators/admindb");
 let sendEmail = require("../../utiils/sendEmailnot");
 let { pushActivityNotification } = require("../../utiils/sendPushnot");
 const { emitFanRequestStatusUpdate } = require('../../utils/socket');
+const { getRequestRole } = require("../../utiils/requestActor");
 
 const completeFanRequest = async (req, res) => {
   const {
@@ -35,6 +36,12 @@ const completeFanRequest = async (req, res) => {
         ok: false,
         message: "Accepted request not found"
       });
+    }
+
+    // Only the fan who booked, or an admin (Support dispute), can release payment
+    const role = await getRequestRole(req, request);
+    if (role !== "fan" && role !== "admin") {
+      return res.status(403).json({ ok: false, message: "You are not allowed to complete this request." });
     }
 
     // 2. Check double payment guard

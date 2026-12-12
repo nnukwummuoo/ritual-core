@@ -27,10 +27,10 @@ router.post("/accept", acceptFanRequest);
 router.post("/decline", declineFanRequest);
 
 // Cancel fan meet request
-router.post("/cancel", cancelFanRequest);
+router.post("/cancel", verifyJWT, cancelFanRequest);
 
 // Complete fan meet
-router.post("/complete", completeFanRequest);
+router.post("/complete", verifyJWT, completeFanRequest);
 
 // Creator marks the meet/date as done → fan is notified to release payment
 router.post("/creator-mark-complete", verifyJWT, creatorMarkComplete);
