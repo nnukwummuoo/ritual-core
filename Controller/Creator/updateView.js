@@ -100,35 +100,19 @@ const updateView = async (req, res) => {
       let notificationMessage = "";
       let notificationEmoji = "";
 
-      // Determine notification interval based on view count
-      // Only send notifications at milestone views (not at 0)
-      if (combinedTotal < 100) {
-        // Below 100 views: every 10 views (10, 20, 30, 40, 50, 60, 70, 80, 90)
-        if (combinedTotal % 10 === 0 && combinedTotal > lastNotificationView) {
-          shouldNotify = true;
-          notificationTitle = "You're getting noticed!";
-          notificationEmoji = "🎉";
-          notificationMessage = `Your portfolio just hit ${combinedTotal} views - fans are starting to discover you 👀`;
-        }
-      } 
-      else if (combinedTotal >= 100 && combinedTotal < 1000) {
-        // Between 100-999 views: every 20 views (100, 120, 140, 160, 180, 200, ...)
-        if (combinedTotal % 20 === 0 && combinedTotal > lastNotificationView) {
-          shouldNotify = true;
-          notificationTitle = "Still growing!";
-          notificationEmoji = "🔥";
-          notificationMessage = `You've reached ${combinedTotal} total views - your visibility keeps climbing 🚀`;
-        }
-      } 
-      else if (combinedTotal >= 1000) {
-        // 1000+ views: every 100 views (1000, 1100, 1200, 1300, ...)
-        if (combinedTotal % 100 === 0 && combinedTotal > lastNotificationView) {
-          shouldNotify = true;
-          notificationTitle = "Creator on the rise!";
-          notificationEmoji = "🌟";
-          notificationMessage = `You just crossed ${combinedTotal} views. You're building real momentum - keep it up 💪`;
-        }
+      // Only 2 milestone notifications, ever: at 10 views and at 20 views.
+      if (combinedTotal === 10 && combinedTotal > lastNotificationView) {
+        shouldNotify = true;
+        notificationTitle = "You're getting noticed!";
+        notificationEmoji = "🎉";
+        notificationMessage = `Your portfolio just hit 10 views - fans are starting to discover you 👀`;
+      } else if (combinedTotal === 20 && combinedTotal > lastNotificationView) {
+        shouldNotify = true;
+        notificationTitle = "Still growing!";
+        notificationEmoji = "🔥";
+        notificationMessage = `You've reached 20 total views - your visibility keeps climbing 🚀`;
       }
+    
 
       // 6. SEND NOTIFICATION
       if (shouldNotify) {

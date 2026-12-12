@@ -1,6 +1,7 @@
 const cron = require("node-cron");
 const mongoose = require("mongoose");
 const { computeAllScores } = require("../helpers/creatorRanking");
+const { sweepUnanswered } = require("../utiils/trackReply");
 
 // Tiny Mongo lock so two API instances never run the job at once
 const JobLock =
@@ -34,6 +35,8 @@ const runCreatorRanking = async () => {
   }
   try {
     const t0 = Date.now();
+    const swept = await sweepUnanswered(); // count fan messages left unanswered for 24h+
+    if (swept) console.log(`🏆 [Ranking] recorded ${swept} unanswered conversations`);
     const n = await computeAllScores();
     console.log(`🏆 [Ranking] updated ${n} creators in ${Date.now() - t0}ms`);
     return { ran: true, updated: n };

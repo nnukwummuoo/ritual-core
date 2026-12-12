@@ -159,36 +159,18 @@ currentuser = await creators.findOne({
       let notificationMessage = "";
       let notificationEmoji = "";
 
-      // Determine notification interval based on view count
-      // Only send notifications at milestone views (not at 0)
-      if (totalViews > 0) {
-        if (totalViews < 100) {
-          // Below 100 views: every 10 views (10, 20, 30, 40, 50, 60, 70, 80, 90)
-          if (totalViews % 10 === 0 && totalViews > lastNotificationView) {
-            shouldNotify = true;
-            notificationTitle = "You're getting noticed!";
-            notificationEmoji = "🎉";
-            notificationMessage = `Your profile just hit ${totalViews} views - fans are starting to discover you 👀`;
-          }
-        } else if (totalViews >= 100 && totalViews < 1000) {
-          // Between 100-999 views: every 20 views (100, 120, 140, 160, 180, 200, ...)
-          if (totalViews % 20 === 0 && totalViews > lastNotificationView) {
-            shouldNotify = true;
-            notificationTitle = "Still growing!";
-            notificationEmoji = "🔥";
-            notificationMessage = `You've reached ${totalViews} total views - your visibility keeps climbing 🚀`;
-          }
-        } else if (totalViews >= 1000) {
-          // 1000+ views: every 100 views (1000, 1100, 1200, 1300, ...)
-          if (totalViews % 100 === 0 && totalViews > lastNotificationView) {
-            shouldNotify = true;
-            notificationTitle = "Creator on the rise!";
-            notificationEmoji = "🌟";
-            notificationMessage = `You just crossed ${totalViews} views. You're building real momentum - keep it up 💪`;
-          }
-        }
+      // Only 2 milestone notifications, ever: at 10 views and at 20 views.
+      if (totalViews === 10 && totalViews > lastNotificationView) {
+        shouldNotify = true;
+        notificationTitle = "You're getting noticed!";
+        notificationEmoji = "🎉";
+        notificationMessage = `Your profile just hit 10 views - fans are starting to discover you 👀`;
+      } else if (totalViews === 20 && totalViews > lastNotificationView) {
+        shouldNotify = true;
+        notificationTitle = "Still growing!";
+        notificationEmoji = "🔥";
+        notificationMessage = `You've reached 20 total views - your visibility keeps climbing 🚀`;
       }
-
       // Send notification if needed
       if (shouldNotify) {
         try {

@@ -1,4 +1,4 @@
-const messagedb = require("../Creators/message");
+const replydb = require("../Creators/replyDaily");
 const outcomedb = require("../Creators/bookingOutcome");
 
 const HOUR = 60 * 60 * 1000;
@@ -26,64 +26,39 @@ const speedLabel = (mins) => {
   return "a day";
 };
 
-// ─── Response: reply rate + speed, from real messages (last 90 days) ───
+// ─── Response: reply rate + speed, from daily counters (last 90 days) ───
+const SPEED_BUCKETS = [["b5", 5], ["b15", 15], ["b30", 30], ["b60", 60], ["b180", 180], ["b1440", 1440]];
+
 const computeResponseStats = async (creatorUserId) => {
-  const cutoff = String(Date.now() - RESPONSE_WINDOW_DAYS * DAY);
+  const cutoffDay = new Date(Date.now() - RESPONSE_WINDOW_DAYS * DAY).toISOString().slice(0, 10);
 
-  const msgs = await messagedb
-    .find({
-      $or: [{ toid: creatorUserId }, { fromid: creatorUserId }],
-      date: { $gte: cutoff },
-      coin: { $ne: true }, // Gold gifts are not conversation
-    })
-    .select("fromid toid date content")
-    .sort({ date: 1 })
-    .limit(20000)
-    .lean();
+  const [t] = await replydb.aggregate([
+    { $match: { creatorUserId: String(creatorUserId), day: { $gte: cutoffDay } } },
+    {
+      $group: {
+        _id: null,
+        hits: { $sum: "$hits" }, misses: { $sum: "$misses" },
+        b5: { $sum: "$b5" }, b15: { $sum: "$b15" }, b30: { $sum: "$b30" },
+        b60: { $sum: "$b60" }, b180: { $sum: "$b180" }, b1440: { $sum: "$b1440" },
+      },
+    },
+  ]);
 
-  const convo = new Map(); // counterpart id -> { openAt }
-  const hitDeltas = [];
-  let hits = 0;
-  let misses = 0;
+  if (!t) return { sample: 0, rate: 0, medianMins: 0 };
 
-  for (const m of msgs) {
-    const t = Number(m.date);
-    if (!t) continue;
+  const sample = t.hits + t.misses;
 
-    if (String(m.fromid) === creatorUserId) {
-      // creator replied
-      const s = convo.get(String(m.toid));
-      if (s && s.openAt !== null && (m.content || "").trim().length >= 2) {
-        const delta = t - s.openAt;
-        if (delta <= REPLY_SLA_MS) {
-          hits++;
-          hitDeltas.push(delta);
-        } else {
-          misses++;
-        }
-        s.openAt = null;
-      }
-    } else {
-      // fan wrote; start a "waiting for reply" clock if none is running
-      const key = String(m.fromid);
-      let s = convo.get(key);
-      if (!s) { s = { openAt: null }; convo.set(key, s); }
-      if (s.openAt === null) s.openAt = t;
+  // median speed from the histogram: first bucket where cumulative count passes half
+  let medianMins = 0;
+  if (t.hits > 0) {
+    let cum = 0;
+    for (const [key, limit] of SPEED_BUCKETS) {
+      cum += t[key] || 0;
+      if (cum >= t.hits / 2) { medianMins = limit; break; }
     }
   }
 
-  // Fan messages still unanswered after 24h are misses; newer ones aren't judged yet
-  const now = Date.now();
-  for (const s of convo.values()) {
-    if (s.openAt !== null && now - s.openAt > REPLY_SLA_MS) misses++;
-  }
-
-  const sample = hits + misses;
-  return {
-    sample,
-    rate: sample ? (hits / sample) * 100 : 0,
-    medianMins: Math.round(median(hitDeltas) / 60000),
-  };
+  return { sample, rate: sample ? (t.hits / sample) * 100 : 0, medianMins };
 };
 
 // ─── Booking: completion from the bookingOutcomes log (lifetime) ───
