@@ -1372,6 +1372,10 @@ mongoose.connection.once("open", () => {
   scheduleCreatorRanking();
   require('./helpers/rankingConfig').startRankingConfigRefresh();
 
+  // VIP auto-renewal (hourly)
+  const { scheduleVipRenewal } = require('./jobs/vipRenewalJob');
+  scheduleVipRenewal();
+
 
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);

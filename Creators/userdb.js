@@ -181,10 +181,15 @@ fan_application_status: {
       type: Date,
       required: false,
     },
-    vipAutoRenewal: {
+   vipAutoRenewal: {
       type: Boolean,
       required: false,
       default: true,
+    },
+    // The vipEndDate we already sent a renewal reminder for (so it is sent once per cycle)
+    vipRenewalReminderFor: {
+      type: Date,
+      required: false,
     },
     coinBalance: {
       type: Number,

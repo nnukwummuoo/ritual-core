@@ -1,5 +1,6 @@
 const userdb = require("../../Creators/userdb");
 const historydb = require("../../Creators/mainbalance");
+const { VIP_PRICE_GOLD, VIP_DAYS } = require("../../utiils/vipConfig");
 
 const upgradeToVip = async (req, res) => {
   const { userid, duration = 2 } = req.body; // duration in minutes for testing, default 2 minutes
@@ -22,8 +23,16 @@ const upgradeToVip = async (req, res) => {
       });
     }
 
-    // Check if user has enough gold (hardcoded requirement: 100 gold)
-    const requiredGold = 100;
+    // Already an active VIP: don't charge again or reset their end date
+    if (user.isVip && user.vipEndDate && user.vipEndDate > new Date()) {
+      return res.status(400).json({
+        ok: false,
+        message: "You are already a VIP member."
+      });
+    }
+
+    // Check if user has enough gold (price lives in utiils/vipConfig.js)
+    const requiredGold = VIP_PRICE_GOLD;
     const userGold = user.balance || 0;
 
     if (userGold < requiredGold) {
@@ -39,7 +48,7 @@ const upgradeToVip = async (req, res) => {
     // Calculate VIP dates (30 days)
     const startDate = new Date();
     const endDate = new Date();
-    endDate.setDate(endDate.getDate() + 30);
+    endDate.setDate(endDate.getDate() + VIP_DAYS);
 
     // Update user with VIP status
     user.isVip = true;
@@ -107,21 +116,32 @@ const checkVipStatus = async (req, res) => {
     const isVipActive = user.isVip && user.vipEndDate && user.vipEndDate > now;
 
     // If VIP has expired, update the status
-    if (user.isVip && user.vipEndDate && user.vipEndDate <= now) {
+   // Only switch VIP off here when there is no auto-renewal waiting to run.
+    // (Otherwise the renewal job can't find the user.) The date check above already hides the badge.
+    if (user.isVip && user.vipEndDate && user.vipEndDate <= now && !user.vipAutoRenewal) {
       user.isVip = false;
       await user.save();
     }
 
     const daysRemaining = isVipActive ? Math.ceil((user.vipEndDate - now) / (1000 * 60 * 60 * 24)) : 0;
 
-    const vipStatus = {
-      isVip: isVipActive,
-      vipStartDate: user.vipStartDate,
-      vipEndDate: user.vipEndDate,
-      daysRemaining,
-      autoRenewal: user.vipAutoRenewal || false,
-      goldBalance: user.balance || 0
-    };
+    const isSelf = req.userId && String(req.userId) === String(user._id);
+    const canSeeDetails = isSelf || req.isAdmin;
+
+    const vipStatus = canSeeDetails
+      ? {
+          isVip: isVipActive,
+          vipStartDate: user.vipStartDate,
+          vipEndDate: user.vipEndDate,
+          daysRemaining,
+          autoRenewal: user.vipAutoRenewal || false,
+          goldBalance: user.balance || 0
+        }
+      : {
+          // Everyone else only gets what a badge needs
+          isVip: isVipActive,
+          daysRemaining: 0
+        };
 
     return res.status(200).json({
       ok: true,

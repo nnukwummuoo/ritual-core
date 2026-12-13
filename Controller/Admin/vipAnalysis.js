@@ -1,5 +1,6 @@
 const userdb = require("../../Creators/userdb");
 const mainbalance = require("../../Creators/mainbalance");
+const { VIP_PRICE_GOLD } = require("../../utiils/vipConfig");
 
 const getVipAnalysis = async (req, res) => {
   try {
@@ -21,8 +22,9 @@ const getVipAnalysis = async (req, res) => {
 
     // VIP earnings calculation: 100 gold per VIP user per month, 1 gold = $0.04
     // So each VIP subscription = 100 * 0.04 = $4.00 per month
-    const vipGoldCost = 100;
-    const goldToUsdRate = 0.1099;
+    const vipGoldCost = VIP_PRICE_GOLD;
+    // Platform value of Gold: 1 Gold = $0.04 (same rate used by Top Creators / Top Fans)
+const goldToUsdRate = 0.04;
     const vipEarningsPerUser = vipGoldCost * goldToUsdRate; // $4.00 per VIP user per month
 
     // Generate monthly data for the specified months

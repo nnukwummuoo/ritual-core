@@ -6,7 +6,7 @@ const DAY = 24 * HOUR;
 const RESPONSE_WINDOW_DAYS = 90;
 const REPLY_SLA_MS = 24 * HOUR;     // a reply within 24h counts as "responded"
 const MIN_RESPONSE_SAMPLE = 5;      // fewer fan conversations than this = not enough data
-const MIN_COMPLETED_FOR_STATS = 3;  // your rule: under 3 completed = "New to booking"
+const MIN_COMPLETED_FOR_STATS = 2;  // under 2 completed = "New to booking"
 const MIN_RATE_TO_SHOW = 50;        // your rule: under 50% = hide the percentage
 
 const median = (arr) => {
