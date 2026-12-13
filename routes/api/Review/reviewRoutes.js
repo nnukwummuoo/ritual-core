@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { submitRating, getCreatorRatings, getAllCreatorRatings, getAllUserRatings, checkUserRating } = require("../../../Controller/Review/submitRating");
-const { verifyJwt } = require("../../../Middleware/verify");
+const verifyJwt = require("../../../Middleware/verify");
 
 // Submit a rating for a completed request
 router.post("/submit", verifyJwt, submitRating);
