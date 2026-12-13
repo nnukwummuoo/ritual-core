@@ -3,6 +3,9 @@ const userdb = require("../../Creators/userdb");
 const creatorsdb = require("../../Creators/creators");
 const admindb = require("../../Creators/admindb");
 const { pushmessage } = require("../../utiils/sendPushnot");
+const mongoose = require("mongoose");
+const requestdb = require("../../Creators/requsts");
+const { resolveCreatorUserId } = require("../../utiils/requestActor");
 const { getViewer, canViewVipContent } = require("../../utiils/viewerAccess");
 
 // Submit a rating and feedback for a completed request
@@ -41,6 +44,41 @@ exports.submitRating = async (req, res) => {
       return res.status(400).json({
         ok: false,
         message: "Rating must be between 1 and 5"
+      });
+    }
+
+    // ── Server-side rules: only the two people on a COMPLETED booking can review it ──
+    const me = String(req.userId || "");
+    if (!mongoose.isValidObjectId(requestId)) {
+      return res.status(400).json({ ok: false, message: "Invalid request" });
+    }
+    const bookingRequest = await requestdb.findById(requestId).lean();
+    if (!bookingRequest) {
+      return res.status(404).json({ ok: false, message: "Booking not found" });
+    }
+    if (bookingRequest.status !== "completed") {
+      return res.status(400).json({
+        ok: false,
+        message: "You can only leave a review after the booking is completed."
+      });
+    }
+
+    const bookingFanId = String(bookingRequest.userid);
+    const bookingCreatorUserId = await resolveCreatorUserId(bookingRequest.creator_portfolio_id);
+    const bodyCreatorUserId = await resolveCreatorUserId(creatorId);
+
+    // The ids sent by the browser must be the real people on this booking
+    if (String(fanId) !== bookingFanId || bodyCreatorUserId !== bookingCreatorUserId) {
+      return res.status(403).json({ ok: false, message: "This review does not match the booking." });
+    }
+
+    // And the logged-in user must be the one actually writing it
+    const allowed =
+      ratingType === "fan-to-creator" ? me === bookingFanId : me === bookingCreatorUserId;
+    if (!allowed) {
+      return res.status(403).json({
+        ok: false,
+        message: "You can only review a booking you took part in."
       });
     }
 

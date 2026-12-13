@@ -5,9 +5,9 @@ const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const RESPONSE_WINDOW_DAYS = 90;
 const REPLY_SLA_MS = 24 * HOUR;     // a reply within 24h counts as "responded"
-const MIN_RESPONSE_SAMPLE = 5;      // fewer fan conversations than this = not enough data
+const MIN_RESPONSE_SAMPLE = 2;      // fewer fan conversations than this = "New here"
 const MIN_COMPLETED_FOR_STATS = 2;  // under 2 completed = "New to booking"
-const MIN_RATE_TO_SHOW = 50;        // your rule: under 50% = hide the percentage
+
 
 const median = (arr) => {
   if (!arr.length) return 0;
@@ -89,8 +89,7 @@ const buildResponseDisplay = (s) => {
 };
 
 const buildBookingDisplay = (s) => {
-  if (s.completed < MIN_COMPLETED_FOR_STATS) return { mode: "new" };
-  if (s.rate < MIN_RATE_TO_SHOW) return { mode: "count", completed: s.completed };
+ if (s.completed < MIN_COMPLETED_FOR_STATS) return { mode: "new" };
   return { mode: "full", completed: s.completed, rate: Math.floor(s.rate) };
 };
 

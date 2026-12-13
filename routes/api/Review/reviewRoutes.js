@@ -1,9 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const { submitRating, getCreatorRatings, getAllCreatorRatings, getAllUserRatings, checkUserRating } = require("../../../Controller/Review/submitRating");
+const { verifyJwt } = require("../../../Middleware/verify");
 
 // Submit a rating for a completed request
-router.post("/submit", submitRating);
+router.post("/submit", verifyJwt, submitRating);
 
 // Get ALL ratings for a specific creator portfolio (both fan-to-creator and creator-to-creator)
 router.get("/creator/:creatorId/all", getAllCreatorRatings);
