@@ -344,10 +344,30 @@ exports.getAllCreatorRatings = async (req, res) => {
     }
 
     // Get ALL ratings where this creator is being rated (both fan-to-creator and creator-to-creator)
+    // creatorId may be the portfolio _id OR the creator's user id (bookings store either),
+    // so match reviews saved under both
+    
+        // creatorId may be the portfolio _id OR the creator's user id (bookings store either),
+    // so match reviews saved under both
+    const idList = [String(creatorId)];
+    const portfolio = await creatorsdb
+      .findOne({
+        $or: [
+          { userid: String(creatorId) },
+          ...(mongoose.isValidObjectId(creatorId) ? [{ _id: creatorId }] : [])
+        ]
+      })
+      .select("_id userid")
+      .lean();
+    if (portfolio) {
+      idList.push(String(portfolio._id));
+      if (portfolio.userid) idList.push(String(portfolio.userid));
+    }
+
     let query = {
       $or: [
-        { creatorId: creatorId, ratingType: 'fan-to-creator' }, // Ratings from fans
-        { creatorId: creatorId, ratingType: 'creator-to-creator' } // Ratings from other creators
+        { creatorId: { $in: idList }, ratingType: 'fan-to-creator' }, // Ratings from fans
+        { creatorId: { $in: idList }, ratingType: 'creator-to-creator' } // Ratings from other creators
       ]
     };
 
