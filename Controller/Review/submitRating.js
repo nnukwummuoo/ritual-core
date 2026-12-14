@@ -250,13 +250,13 @@ exports.submitRating = async (req, res) => {
       await admindb.create({
         userid: targetUserId,
         title: "New review",
-        message: `⭐ You have a new review from ${raterName}. Open your completed booking to see it.`,
+        message: `⭐ ${raterName} left you a review. View it on your profile or in your completed bookings.`,
         seen: false
       });
 
       await pushmessage(
         targetUserId,
-        `⭐ You have a new review from ${raterName}`,
+        `⭐ ${raterName} left you a review! Tap to see what they said.`,
         "/icons/m-logo.png",
         { url: "/notifications" }
       );
