@@ -242,21 +242,23 @@ exports.submitRating = async (req, res) => {
     if (ratingType === 'fan-to-creator') {
       // Fan rated creator - notify creator
       console.log('📱 [submitRating] Sending notification to creator:', creatorId);
-      const raterName = raterUser.firstname || raterUser.creatorname || raterUser.name || 'User';
-      await pushmessage(creatorId, `You received a ${rating}-star rating from ${raterName}!`, "/icons/m-logo.png");
+     const raterName = String(raterUser.firstname || raterUser.creatorname || raterUser.name || 'Someone').trim().split(/\s+/)[0];
+      await pushmessage(creatorId, `⭐ ${raterName} left you a review! Tap to see what they said.`, "/icons/m-logo.png");
       await admindb.create({
         userid: creatorId,
-        message: `You received a ${rating}-star rating from ${raterName} ${raterUser.lastname || ''}`.trim(),
+        title: "New review",
+        message: `⭐ ${raterName} left you a review. View it on your profile or in your completed bookings.`,
         seen: false
       });
     } else {
       // Creator rated fan - notify fan
       console.log('📱 [submitRating] Sending notification to fan:', fanId);
-      const raterName = raterUser.firstname || raterUser.creatorname || raterUser.name || 'User';
-      await pushmessage(fanId, `You received a ${rating}-star rating from ${raterName}!`, "/icons/m-logo.png");
+     const raterName = String(raterUser.firstname || raterUser.creatorname || raterUser.name || 'Someone').trim().split(/\s+/)[0];
+      await pushmessage(fanId, `⭐ ${raterName} left you a review! Tap to see what they said.`, "/icons/m-logo.png");
       await admindb.create({
         userid: fanId,
-        message: `You received a ${rating}-star rating from ${raterName} ${raterUser.lastname || ''}`.trim(),
+        title: "New review",
+        message: `⭐ ${raterName} left you a review. View it on your profile or in your completed bookings.`,
         seen: false
       });
     }
@@ -306,10 +308,34 @@ exports.checkUserRating = async (req, res) => {
     // Check if rating exists for this request by this user and rating type
     const existingRating = await reviewdb.findOne({ requestId, ratingType });
     
-    if (existingRating) {
+   if (existingRating) {
+      // The person who WROTE the review always sees it. Everyone else needs VIP/admin.
+      const me = String(req.userId || "");
+      const writerId =
+        ratingType === "fan-to-creator"
+          ? String(existingRating.fanId)
+          : String(await resolveCreatorUserId(existingRating.creatorId));
+      const isWriter = !!me && me === writerId;
+      const canSee = isWriter || (await canViewVipContent(getViewer(req)));
+
+      res.set("Cache-Control", "private, no-store");
+
+      if (!canSee) {
+        // Say that a review exists, but send no real rating or text
+        return res.status(200).json({
+          ok: true,
+          hasRated: true,
+          locked: true,
+          rating: 1, // placeholder so the card still appears; the UI ignores it while locked
+          feedback: "",
+          createdAt: existingRating.createdAt
+        });
+      }
+
       return res.status(200).json({
         ok: true,
         hasRated: true,
+        locked: false,
         rating: existingRating.rating,
         feedback: existingRating.feedback,
         createdAt: existingRating.createdAt

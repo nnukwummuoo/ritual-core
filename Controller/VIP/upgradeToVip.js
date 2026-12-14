@@ -134,8 +134,9 @@ const checkVipStatus = async (req, res) => {
           vipStartDate: user.vipStartDate,
           vipEndDate: user.vipEndDate,
           daysRemaining,
-          autoRenewal: user.vipAutoRenewal || false,
-          goldBalance: user.balance || 0
+         autoRenewal: user.vipAutoRenewal || false,
+          goldBalance: user.balance || 0,
+          canViewVipContent: isVipActive || !!req.isAdmin
         }
       : {
           // Everyone else only gets what a badge needs
