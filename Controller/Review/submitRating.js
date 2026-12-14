@@ -238,29 +238,30 @@ exports.submitRating = async (req, res) => {
       creatorIsVip: savedRating.creatorIsVip
     });
 
-    // Send notifications based on rating type
-    if (ratingType === 'fan-to-creator') {
-      // Fan rated creator - notify creator
-      console.log('📱 [submitRating] Sending notification to creator:', creatorId);
-     const raterName = String(raterUser.firstname || raterUser.creatorname || raterUser.name || 'Someone').trim().split(/\s+/)[0];
-      await pushmessage(creatorId, `⭐ ${raterName} left you a review! Tap to see what they said.`, "/icons/m-logo.png");
+    // Send notifications. Use the real USER ids (the request may hold the portfolio id),
+    // and never let a notification problem fail a review that is already saved.
+    try {
+      const raterName = String(
+        raterUser.firstname || raterUser.creatorname || raterUser.name || 'Someone'
+      ).trim().split(/\s+/)[0];
+      const targetUserId = ratingType === 'fan-to-creator' ? bookingCreatorUserId : bookingFanId;
+
+      // In-app notification first, so a push problem can't skip it
       await admindb.create({
-        userid: creatorId,
+        userid: targetUserId,
         title: "New review",
-        message: `⭐ ${raterName} left you a review. View it on your profile or in your completed bookings.`,
+        message: `⭐ You have a new review from ${raterName}. Open your completed booking to see it.`,
         seen: false
       });
-    } else {
-      // Creator rated fan - notify fan
-      console.log('📱 [submitRating] Sending notification to fan:', fanId);
-     const raterName = String(raterUser.firstname || raterUser.creatorname || raterUser.name || 'Someone').trim().split(/\s+/)[0];
-      await pushmessage(fanId, `⭐ ${raterName} left you a review! Tap to see what they said.`, "/icons/m-logo.png");
-      await admindb.create({
-        userid: fanId,
-        title: "New review",
-        message: `⭐ ${raterName} left you a review. View it on your profile or in your completed bookings.`,
-        seen: false
-      });
+
+      await pushmessage(
+        targetUserId,
+        `⭐ You have a new review from ${raterName}`,
+        "/icons/m-logo.png",
+        { url: "/notifications" }
+      );
+    } catch (notifyError) {
+      console.error("❌ [submitRating] Notification failed (review was saved):", notifyError.message);
     }
 
     console.log('🎉 [submitRating] Rating submission completed successfully');

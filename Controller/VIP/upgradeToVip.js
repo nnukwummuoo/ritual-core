@@ -141,9 +141,9 @@ const checkVipStatus = async (req, res) => {
       : {
           // Everyone else only gets what a badge needs
           isVip: isVipActive,
+          vipEndDate: user.vipEndDate,
           daysRemaining: 0
         };
-
     return res.status(200).json({
       ok: true,
       vipStatus
