@@ -6,7 +6,7 @@ const { resolveCreatorUserId } = require("./requestActor");
 const recordBookingOutcome = async (request, outcome, extra = {}) => {
   try {
     if (!request) return;
-    if ((request.type || "").toLowerCase().includes("fan call")) return; // fan calls excluded
+    
 
     const creatorUserId = await resolveCreatorUserId(request.creator_portfolio_id);
     if (!creatorUserId) return;

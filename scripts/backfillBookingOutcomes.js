@@ -19,9 +19,8 @@ const run = async () => {
   console.log("Connected");
 
   const rows = await requestdb
-    .find({
+   .find({
       status: { $in: ["completed", "expired"] },
-      type: { $not: /fan call/i },
     })
     .lean();
 

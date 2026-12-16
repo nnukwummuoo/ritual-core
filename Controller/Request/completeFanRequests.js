@@ -77,12 +77,15 @@ const completeFanRequest = async (req, res) => {
       });
     }
 
+   // Fan calls are billed per minute during the call, so nothing is held or released here
+    const isFanCall = (request.type || "").toLowerCase().includes("fan call");
+
     let userPending = parseFloat(user.pending) || 0;
     let creatorEarnings = parseFloat(creator.earnings) || 0;
     let transferAmount = parseFloat(request.price);
 
     // 4. Check pending covers transfer
-    if (userPending < transferAmount) {
+    if (!isFanCall && userPending < transferAmount) {
       console.warn(`⚠️  Pending (${userPending}) is less than transfer amount (${transferAmount}) for request ${request._id}`);
       return res.status(400).json({
         ok: false,
@@ -98,30 +101,32 @@ const completeFanRequest = async (req, res) => {
     // Reliability log: fan release OR admin (Support) release both count as completed
     await recordBookingOutcome(request, "completed", { completedBy: role });
 
-    // 6. Deduct from user's pending
-    user.pending = String(userPending - transferAmount);
-    await user.save();
+   if (!isFanCall) {
+      // 6. Deduct from user's pending
+      user.pending = String(userPending - transferAmount);
+      await user.save();
 
-    // 7. Add to creator's earnings
-    creator.earnings = String(creatorEarnings + transferAmount);
-    await creator.save();
+      // 7. Add to creator's earnings
+      creator.earnings = String(creatorEarnings + transferAmount);
+      await creator.save();
 
-    // 8. Create transaction histories
-    await historydb.create({
-      userid,
-      details: `${hostType} completed - payment transferred to creator (${requestId})`,
-      spent: `${transferAmount}`,
-      income: "0",
-      date: `${Date.now().toString()}`
-    });
+      // 8. Create transaction histories
+      await historydb.create({
+        userid,
+        details: `${hostType} completed - payment transferred to creator (${requestId})`,
+        spent: `${transferAmount}`,
+        income: "0",
+        date: `${Date.now().toString()}`
+      });
 
-    await historydb.create({
-      userid: creator._id, // ← use actual creator user ID
-      details: `${hostType} completed - payment received (${requestId})`,
-      spent: "0",
-      income: `${transferAmount}`,
-      date: `${Date.now().toString()}`
-    });
+      await historydb.create({
+        userid: creator._id,
+        details: `${hostType} completed - payment received (${requestId})`,
+        spent: "0",
+        income: `${transferAmount}`,
+        date: `${Date.now().toString()}`
+      });
+    }
 
     // 9. Emit socket event
     emitFanRequestStatusUpdate({
@@ -142,12 +147,16 @@ const completeFanRequest = async (req, res) => {
       seen: false
     });
 
-    await sendEmail(creator._id, `${hostType} completed - payment received!`);
-    await pushActivityNotification(creator._id, `${hostType} completed - payment received!`, "request_completed");
+   const creatorMsg = isFanCall
+      ? `${hostType} completed - your fan marked the call as complete!`
+      : `${hostType} completed - payment received!`;
+
+    await sendEmail(creator._id, creatorMsg);
+    await pushActivityNotification(creator._id, creatorMsg, "request_completed");
 
     await admindb.create({
       userid: creator._id,
-      message: `${hostType} completed - payment received!`,
+      message: creatorMsg,
       seen: false
     });
 
