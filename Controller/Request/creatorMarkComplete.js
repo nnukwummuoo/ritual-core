@@ -5,7 +5,12 @@ const userdb = require("../../Creators/userdb");
 const sendEmail = require("../../utiils/sendEmailnot");
 const { pushAdminNotification } = require("../../utiils/sendPushnot");
 
-const TITLE = "Booking marked as complete";
+const DEFAULT_TITLE = "Booking marked as complete";
+const CALL_TITLE = "Your call is over – please confirm";
+const buildCallMessage = (creatorName) =>
+  `${creatorName} has marked your call as complete.\n` +
+  "Please open the request card and tap “Mark as complete” to confirm it.\n" +
+  "It takes a second, and it makes sure the call is counted for them.";
 const buildMessage = (creatorName) =>
   `${creatorName} has marked this booking as complete.\n` +
   "Please mark it as complete on your side too — whether the meet went well or not.\n" +
@@ -40,9 +45,6 @@ const creatorMarkComplete = async (req, res) => {
       return res.status(403).json({ ok: false, message: "This booking does not belong to you" });
     }
 
-    if (request.type === "Fan call") {
-      return res.status(400).json({ ok: false, message: "Fan calls complete automatically" });
-    }
     if (request.status !== "accepted") {
       return res.status(400).json({ ok: false, message: "Only accepted bookings can be marked as complete" });
     }
@@ -70,7 +72,9 @@ const creatorMarkComplete = async (req, res) => {
     } catch (e) {
       console.error("[creatorMarkComplete] could not load creator name:", e.message);
     }
-    const MESSAGE = buildMessage(creatorName);
+    const isFanCall = request.type === "Fan call";
+    const TITLE = isFanCall ? CALL_TITLE : DEFAULT_TITLE;
+    const MESSAGE = isFanCall ? buildCallMessage(creatorName) : buildMessage(creatorName);
 
     try {
       await admindb.create({ userid: fanId, title: TITLE, message: MESSAGE, seen: false });
