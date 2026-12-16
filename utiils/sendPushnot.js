@@ -13,7 +13,7 @@ const pushmessage = async (userid, message, icon, options = {}) => {
       message: message,
       userid: userid,
       icon: icon,
-      title: options.title || "MmeKo",
+      title: options.title || "Mmeko",
       url: options.url || "/",
       type: options.type || "notification",
       ...options

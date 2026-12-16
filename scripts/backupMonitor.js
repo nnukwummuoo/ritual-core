@@ -259,10 +259,10 @@ async function checkPM2Process() {
     const mmekoProcess = lines.find(line => line.includes('mmeko'));
     
     if (mmekoProcess) {
-      log.success('MmeKo API process found in PM2');
+      log.success('Mmeko API process found in PM2');
       log.info(`Process: ${mmekoProcess.trim()}`);
     } else {
-      log.warn('MmeKo API process not found in PM2');
+      log.warn('Mmeko API process not found in PM2');
       log.info('Start with: pm2 start ecosystem.config.js');
     }
     
