@@ -25,21 +25,16 @@ async function generateBookingRef() {
 
 const createLike = async (req, res) => {
 
-    const userid = req.body.userid;
+    // The booking fan is always the logged-in user, never whatever the body claims
+    const userid = String(req.userId || "");
     let creator_portfolio_id = req.body.creator_portfolio_id;
-    const type = req.body.type;
     const time = req.body.time
     const place = req.body.place
     const date = req.body.date
-    const price = req.body.price
 
-
-    if (!creator_portfolio_id && !userid) {
+    if (!userid || !creator_portfolio_id) {
         return res.status(400).json({ "ok": false, 'message': 'user Id invalid!!' })
     }
-    //console.log('untop init db')
-
-    //let data = await connectdatabase()
 
     try {
         const user = await userdb.findOne({ _id: userid }).exec()
@@ -48,12 +43,13 @@ const createLike = async (req, res) => {
             return res.status(404).json({ "ok": false, 'message': 'User not found' })
         }
 
-        let userbalance = parseFloat(user.balance)
-
-        let creatorprice = parseFloat(price)
-
-        if (!userbalance) {
-            userbalance = 0
+        // Server-side fan verification — the popup on the site is only a courtesy
+        if (user.fan_verified !== true) {
+            return res.status(403).json({
+                "ok": false,
+                "code": "FAN_NOT_VERIFIED",
+                'message': 'Please verify your account before sending a request.'
+            })
         }
 
         let creatoremail = await creatordb.findOne({ _id: creator_portfolio_id }).exec()
@@ -62,39 +58,57 @@ const createLike = async (req, res) => {
             return res.status(404).json({ "ok": false, 'message': 'Creator not found' })
         }
 
+        if (String(creatoremail.userid) === userid) {
+            return res.status(400).json({ "ok": false, 'message': 'You cannot book yourself' })
+        }
 
-        // Normalize type for case-insensitive comparison
+        // Price and service type always come from the creator's own record
+        const type = creatoremail.hosttype
+        const creatorprice = parseFloat(creatoremail.price)
+
+        if (!type || !Number.isFinite(creatorprice) || creatorprice < 0) {
+            return res.status(400).json({ "ok": false, 'message': 'This creator is not accepting requests right now' })
+        }
+
         const normalizedType = (type || "").toLowerCase().trim();
 
-        // Only deduct gold for Fan meet and Fan date, not for Fan call or Private show
-        // Fan call should never deduct gold, Fan meet should always deduct gold
+        // Gold is held for Fan meet and Fan date only (calls are billed per minute)
         if (normalizedType !== "private show" && !normalizedType.includes("fan call")) {
 
-            let total = userbalance - creatorprice
+            // One atomic step: only succeeds if the balance covers the price right now
+            const bal = { $convert: { input: "$balance", to: "double", onError: 0, onNull: 0 } }
+            const pen = { $convert: { input: "$pending", to: "double", onError: 0, onNull: 0 } }
 
-            let clienthistory = {
-                userid,
-                details: "Creator request pending",
-                spent: `${creatorprice}`,
-                income: "0",
-                date: `${Date.now().toString()}`
-            }
+            const held = await userdb.findOneAndUpdate(
+                { _id: userid, $expr: { $gte: [bal, creatorprice] } },
+                [{
+                    $set: {
+                        balance: { $toString: { $subtract: [bal, creatorprice] } },
+                        pending: { $toString: { $add: [pen, creatorprice] } }
+                    }
+                }],
+                { new: true }
+            ).exec()
 
-            if (total < 0) {
+            if (!held) {
                 return res.status(400).json({ "ok": false, 'message': 'insuffciate balance!!' })
             }
 
-            // Deduct from balance and add to pending
-            user.balance = String(total)
-            user.pending = String((parseFloat(user.pending) || 0) + creatorprice)
-
-            user.save()
-
-            await historydb.create(clienthistory)
-
+            await historydb.create({
+                userid,
+                details: "Creator request pending",
+                spent: `${creatorprice}`,
+               income: "0",
+                date: `${Date.now().toString()}`
+            })
+        } else if (normalizedType.includes("fan call")) {
+            // Nothing is held for calls (they're billed per minute), but the fan
+            // must be able to afford at least the first minute
+            const currentBalance = parseFloat(user.balance) || 0
+            if (currentBalance < creatorprice) {
+                return res.status(400).json({ "ok": false, 'message': 'insuffciate balance!!' })
+            }
         }
-
-
 
 
         //console.log("user balance "+userbalance)
