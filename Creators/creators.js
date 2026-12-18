@@ -51,7 +51,7 @@ tours: {
     {
       city: { type: String, required: false },
       stateCode: { type: String, required: false },
-      state: { type: String, required: true },
+     state: { type: String, required: false },
       countryCode: { type: String, required: true },
       startDate: { type: Date, required: true },
       endDate: { type: Date, required: true },

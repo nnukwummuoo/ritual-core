@@ -55,6 +55,18 @@ try {
     });
   }
 
+  // Schedule Tour is a VIP feature
+  if (Array.isArray(tours) && tours.length > 0) {
+    const vipNow = !!(currentuser.isVip && currentuser.vipEndDate && new Date(currentuser.vipEndDate) > new Date());
+    if (!vipNow) {
+      return res.status(403).json({
+        ok: false,
+        code: "TOUR_VIP_ONLY",
+        message: "Schedule Tour is a VIP feature. Upgrade to VIP to add tour locations.",
+      });
+    }
+  }
+
   // Check if user already has a portfolio
   if (currentuser.creator_portfolio === true) {
     return res.status(400).json({

@@ -40,6 +40,7 @@ const getAllCreators = async (req, res) => {
         location: creator.location,
          state: creator.state || "",
         city: creator.city || "",
+         tours: creator.tours || [],
         price: creator.price,
         duration: creator.duration,
         description: creator.description,

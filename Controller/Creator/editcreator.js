@@ -102,6 +102,24 @@ if (typeof tours === "string") {
     return res.status(403).json({ ok: false, message: "You can't edit this portfolio" });
   }
 
+  // Schedule Tour: anyone can remove tours, only VIP (or admin) can add new ones
+  if (Array.isArray(tours)) {
+    const day = (v) => {
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? String(v) : d.toISOString().slice(0, 10);
+    };
+    const tourKey = (t) => [t.countryCode, t.state || "", t.city || "", day(t.startDate), day(t.endDate)].join("|");
+    const existingTourKeys = new Set((currentuser.tours || []).map(tourKey));
+    const addsNewTour = tours.some((t) => !existingTourKeys.has(tourKey(t)));
+    if (addsNewTour && !(await canViewVipContent(viewer))) {
+      return res.status(403).json({
+        ok: false,
+        code: "TOUR_VIP_ONLY",
+        message: "Schedule Tour is a VIP feature. Upgrade to VIP to add tour locations.",
+      });
+    }
+  }
+
   // Country / state / city: one change per 30 days. VIP and admins have no limit.
   const locChanged =
     (location && normLoc(location) !== normLoc(currentuser.location)) ||
