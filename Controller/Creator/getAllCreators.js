@@ -38,6 +38,8 @@ const getAllCreators = async (req, res) => {
         name: creator.name,
         age: creator.age,
         location: creator.location,
+         state: creator.state || "",
+        city: creator.city || "",
         price: creator.price,
         duration: creator.duration,
         description: creator.description,
