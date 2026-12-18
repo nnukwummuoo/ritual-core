@@ -64,6 +64,11 @@ city: {
   required: false,
 },
 
+locationChangedAt: {
+  type: Date,
+  default: null,
+},
+
     price: {
       type: String,
       required: false,

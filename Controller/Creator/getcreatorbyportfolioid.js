@@ -130,6 +130,7 @@ currentuser = await creators.findOne({
       followingUser: isFollowingUser,
       views: currentuser.views.length,
       createdAt: currentuser.createdAt,
+       locationChangedAt: currentuser.locationChangedAt || null,
       updatedAt: currentuser.updatedAt,
       // Include VIP status from user data
       isVip: modState.isVip || false,

@@ -1,5 +1,9 @@
 const creators = require("../../Creators/creators");
 const { updateManyFileToCloudinary } = require("../../utiils/storj");
+const { getViewer, canViewVipContent } = require("../../utiils/viewerAccess");
+
+const LOCATION_LOCK_DAYS = 30;
+const normLoc = (v) => String(v ?? "").trim().toLowerCase();
 
 const editCreator = async (req, res) => {
   
@@ -81,13 +85,46 @@ if (typeof tours === "string") {
     })
     .exec();
 
-  if (!currentuser) {
+ if (!currentuser) {
     return res.status(409).json({
       ok: false,
       message: `User can not edit portfolio`,
     });
   }
 
+  // Only the portfolio owner (or an admin) may edit
+  const viewer = getViewer(req);
+  if (!viewer) {
+    return res.status(401).json({ ok: false, message: "Please log in again" });
+  }
+  const viewerIsAdmin = viewer.isAdmin === true || viewer.isAdmin === "true" || viewer.isAdmin === 1;
+  if (!viewerIsAdmin && String(viewer.userId) !== String(hostid)) {
+    return res.status(403).json({ ok: false, message: "You can't edit this portfolio" });
+  }
+
+  // Country / state / city: one change per 30 days. VIP and admins have no limit.
+  const locChanged =
+    (location && normLoc(location) !== normLoc(currentuser.location)) ||
+    (state !== undefined && normLoc(state) !== normLoc(currentuser.state)) ||
+    (city !== undefined && normLoc(city) !== normLoc(currentuser.city));
+
+  let locBypass = false;
+  if (locChanged) {
+    locBypass = await canViewVipContent(viewer); // active VIP or admin
+    const lockStart = currentuser.locationChangedAt || currentuser.createdAt;
+    const unlocksAt = lockStart
+      ? new Date(new Date(lockStart).getTime() + LOCATION_LOCK_DAYS * 24 * 60 * 60 * 1000)
+      : null;
+
+    if (!locBypass && unlocksAt && unlocksAt > new Date()) {
+      return res.status(403).json({
+        ok: false,
+        code: "LOCATION_LOCKED",
+        unlocksAt,
+        message: "You can only change your location once every 30 days. Upgrade to VIP to change it anytime.",
+      });
+    }
+  }
 
   let publicIDs = [];
 
@@ -213,6 +250,7 @@ if (tours === undefined) {
     currentuser.location = location;
 currentuser.state = state;
 currentuser.city = city;
+if (locChanged && !locBypass) currentuser.locationChangedAt = new Date();
 currentuser.tours = tours;
     currentuser.price = price;
     currentuser.duration = duration;

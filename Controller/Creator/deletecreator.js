@@ -3,6 +3,7 @@
 const creators = require("../../Creators/creators");
 const userdb = require("../../Creators/userdb");
 const { deleteFile } = require("../../utiils/storj");
+const { getViewer } = require("../../utiils/viewerAccess");
 const { processPortfolioDeletionRefund } = require("../../scripts/refundPendingBalances");
 
 const createCreator = async (req, res) => {
@@ -33,9 +34,19 @@ const createCreator = async (req, res) => {
     if (!currentuser) {
       return res.status(409).json({
         ok: false,
-        message: `user can not edit portfolio`,
+       message: `user can not edit portfolio`,
       });
     }
+
+    const viewer = getViewer(req);
+    if (!viewer) {
+      return res.status(401).json({ ok: false, message: "Please log in again" });
+    }
+    const viewerIsAdmin = viewer.isAdmin === true || viewer.isAdmin === "true" || viewer.isAdmin === 1;
+    if (!viewerIsAdmin && String(viewer.userId) !== String(currentuser.userid)) {
+      return res.status(403).json({ ok: false, message: "You can't delete this portfolio" });
+    }
+
     const user = (await userdb.findOne({ _id: currentuser.userid }).exec() || await userdb.findOne({ creator_portfolio_id: hostid }).exec());
     user.creator_portfolio = false
     user.creator_portfolio_id = "";
