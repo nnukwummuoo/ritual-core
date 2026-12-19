@@ -4,6 +4,7 @@ const createCreator = require('../../../Controller/Creator/newcreator');
 const getmycreator = require('../../../Controller/Creator/getmycreator')
 const multer = require('multer')
 const handleRefresh = require('../../../Middleware/refresh')
+const verifyJwt = require('../../../Middleware/verify')
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -14,7 +15,7 @@ const upload = multer({ storage });
  * Without this, authorization fails!
  */
 router.route('/')
-.put(upload.any(),/** handleRefresh ,*/ createCreator)
+.put(verifyJwt, upload.any(), createCreator)
 .post(getmycreator)
 
 

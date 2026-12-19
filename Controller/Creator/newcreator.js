@@ -36,11 +36,17 @@ try {
     : (data.exclusiveContentEnabled === "true" || data.exclusiveContentEnabled === true);
   const photolink = data.photolink || [];
 
-  if (!userid) {
+if (!userid) {
     return res.status(400).json({
       ok: false,
       message: "user Id invalid!!",
     });
+  }
+
+  // Only the account owner (or an admin creating on their behalf) may create the portfolio
+  const callerIsAdmin = req.isAdmin === true || req.isAdmin === "true" || req.isAdmin === 1;
+  if (!callerIsAdmin && String(req.userId) !== String(userid)) {
+    return res.status(403).json({ ok: false, message: "You can't create a portfolio for this account" });
   }
 
   console.log("ontop checking user");
