@@ -62,7 +62,7 @@ const handleUpload = (req, res, next) => {
 router.get('/feed', getFeed);
 
 // Upload a new ritual (multipart)
-router.post('/upload', handleUpload, uploadRitual);
+router.post('/upload', verifyJwt, handleUpload, requireCreatorVerified, uploadRitual);
 
 // Get active rituals for a specific user
 router.get('/user/:userId', getUserRituals);

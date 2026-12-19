@@ -20,7 +20,7 @@ const createExclusivePost = async (req, res) => {
       };
     }
 
-    const userid = data.userid;
+    const userid = String(req.userId || data.userid);
     const content = data.content || "";
     const price = parseFloat(data.price);
 

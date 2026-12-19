@@ -4,9 +4,10 @@ const cors = require("cors");
 const createPost = require("../../../Controller/Post/userpost");
 const editPost = require("../../../Controller/Post/Editpost");
 const deletePost = require("../../../Controller/Post/Removepost");
-
 const multer = require("multer");
 const handleRefresh = require("../../../Middleware/refresh");
+const verifyJwt = require("../../../Middleware/verify");
+const requireCreatorVerified = require("../../../Middleware/requireCreatorVerified");
 
 /**
  * This implementation uploads the file to a folder on the server
@@ -69,7 +70,7 @@ const upload = multer({ storage });
  */
 router
   .route("/")
-  .post(upload.single("postFile"), createPost)
+  .post(verifyJwt, upload.single("postFile"), requireCreatorVerified, createPost)
   .put(editPost)
   .delete(deletePost);
 

@@ -2,6 +2,7 @@ const userdb = require("../../Creators/userdb");
 const historydb = require("../../Creators/mainbalance");
 const admindb = require("../../Creators/admindb");
 const { VIP_PRICE_GOLD, VIP_DAYS, RENEWAL_GRACE_DAYS } = require("../../utiils/vipConfig");
+const { pushAdminNotification } = require("../../utiils/sendPushnot");
 
 const DAY = 24 * 60 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
@@ -16,6 +17,16 @@ const notify = async (userid, title, message) => {
     await admindb.create({ userid, title, message, seen: false });
   } catch (e) {
     console.error("VIP notification failed:", e.message);
+  }
+  // Push to the phone too (never lets a push failure break renewal)
+  try {
+    await pushAdminNotification(String(userid), message, "vip", {
+      title: String(title).replace(/^👑\s*/, ""),
+      type: "vip",
+      url: "/vip",
+    });
+  } catch (e) {
+    console.error("VIP push failed:", e.message);
   }
 };
 

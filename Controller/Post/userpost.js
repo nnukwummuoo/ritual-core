@@ -181,7 +181,7 @@ const createPost = async (req, res) => {
     };
   }
 
-  const userid = data.userid;
+  const userid = String(req.userId || data.userid);
   let content = data.content || "";
   const posttype = data.posttype;
 

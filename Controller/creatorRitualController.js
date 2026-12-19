@@ -17,7 +17,7 @@ const { markExpiredRituals } = require('../jobs/ritualExpiryScheduler');
 const uploadRitual = async (req, res) => {
     try {
         // Accept both 'userId' and 'userid' (matches rest of codebase)
-        const userId = req.body.userId || req.body.userid || '';
+        const userId = String(req.userId || '');
         const { title, song } = req.body;
 
         if (!userId || !userId.trim()) {
