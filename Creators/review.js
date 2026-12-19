@@ -9,6 +9,12 @@ const reviewSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  // The creator's USER id, so reviews survive portfolio deletion and re-creation
+  creatorUserId: {
+    type: String,
+    default: "",
+    index: true
+  },
   fanId: {
     type: String,
     required: true

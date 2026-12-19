@@ -186,6 +186,7 @@ exports.submitRating = async (req, res) => {
     const ratingData = {
       requestId,
       creatorId,
+       creatorUserId: ratingType === 'fan-to-creator' ? String(await resolveCreatorUserId(creatorId)) : "",
       fanId,
       ratingType,
       rating,
@@ -386,14 +387,17 @@ exports.getAllCreatorRatings = async (req, res) => {
       })
       .select("_id userid")
       .lean();
-    if (portfolio) {
+   if (portfolio) {
       idList.push(String(portfolio._id));
       if (portfolio.userid) idList.push(String(portfolio.userid));
     }
+    // The creator's user id: reviews follow the person, not the portfolio
+    const creatorUserId = String(portfolio?.userid || (await resolveCreatorUserId(creatorId)));
 
     let query = {
       $or: [
         { creatorId: { $in: idList }, ratingType: 'fan-to-creator' }, // Ratings from fans
+        { creatorUserId, ratingType: 'fan-to-creator' }, // Ratings tied to the creator's account
         { creatorId: { $in: idList }, ratingType: 'creator-to-creator' } // Ratings from other creators
       ]
     };

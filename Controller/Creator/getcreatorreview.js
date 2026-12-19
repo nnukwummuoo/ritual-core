@@ -2,6 +2,7 @@ const reviewdb = require("../../Creators/review")
 const userdb = require("../../Creators/userdb")
 const userphotodb = require("../../Creators/usercomplete")
 const { getViewer, canViewVipContent } = require("../../utiils/viewerAccess");
+const { resolveCreatorUserId } = require("../../utiils/requestActor");
 
 const createLike = async (req,res)=>{
 
@@ -17,7 +18,10 @@ const createLike = async (req,res)=>{
          }
        
          // Fetch 5-star ratings from request cards for this creator
-         let ratings = await reviewdb.find({creatorId: creator_portfolio_id}).sort({createdAt: -1}).exec()
+         const creatorUserId = String(await resolveCreatorUserId(creator_portfolio_id))
+         let ratings = await reviewdb.find({
+             $or: [{creatorId: creator_portfolio_id}, {creatorUserId: creatorUserId, ratingType: 'fan-to-creator'}]
+         }).sort({createdAt: -1}).exec()
          
          if(!ratings[0]){
               return res.status(200).json({"ok":true,"message":` Success`, reviews:[]})
