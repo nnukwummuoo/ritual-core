@@ -1,6 +1,8 @@
 const express = require('express');
 const router  = express.Router();
 const multer  = require('multer');
+const verifyJwt = require("../../../Middleware/verify");
+const requireCreatorVerified = require("../../../Middleware/requireCreatorVerified");
 
 const {
     uploadRitual,

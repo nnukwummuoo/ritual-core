@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const createExclusivePost = require("../../../Controller/Post/createExclusivePost");
 const multer = require("multer");
+const verifyJwt = require("../../../Middleware/verify");
+const requireCreatorVerified = require("../../../Middleware/requireCreatorVerified");
 
 /**
  * This implementation allows for in memory file upload manipulation
