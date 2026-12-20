@@ -314,7 +314,7 @@ const getFeed = async (req, res) => {
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit)
-            .select('_id userId title coverImage panels likes likedBy views comments createdAt expiresAt song')
+            .select('_id userId title coverImage panels likes likedBy goldTotal views comments createdAt expiresAt song')
             .lean();
 
         // Attach poster info (name, photo, VIP, verified flags) so the home feed can show it

@@ -109,6 +109,7 @@ const getMyCreator = async (req, res) => {
         // Include views count
         views: creator.views ? creator.views.length : 0,
           rankScore: creator.rankScore || 0,
+          rankStats: creator.rankStats || {},
         // Include online status
         isOnline: isOnline,
         // Include following status

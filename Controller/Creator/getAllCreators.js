@@ -57,6 +57,7 @@ const getAllCreators = async (req, res) => {
         isOnline: creator.isOnline || false,
         views: creator.views || 0,
          rankScore: creator.rankScore || 0,
+         rankStats: creator.rankStats || {},
         isFollowing: false,
         // Server-computed, permanent — tied to the account's very first ever
         // portfolio, never resets on delete/recreate, ignores client storage.

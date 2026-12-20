@@ -306,6 +306,7 @@ app.use("/creator-ranking", require("./routes/api/creator/creatorRanking"));
 // Pay Per View Routes
 app.use("/api/ppv", require("./routes/api/ppv/ppvRoutes"));
 app.use("/api/chat-gold", require("./routes/api/chat/chatGold"));
+app.use("/api/ritual-gold", require("./routes/api/chat/ritualGold"));
 app.use("/api/referral", require("./routes/api/referral/getReferralInfo"));
 app.use("/api/referral/admin/analytics", require("./routes/api/referral/getAdminReferralAnalytics"));
 app.use("/api/admin", require("./routes/admin/deviceStatsRoutes"));
