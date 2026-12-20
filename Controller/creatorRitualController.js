@@ -310,7 +310,7 @@ const getFeed = async (req, res) => {
         const skip  = (page - 1) * limit;
         const viewerId = req.query.userId ? String(req.query.userId) : null;
 
-        const ritualDocs = await CreatorRitual.find({ isExpired: false })
+        const ritualDocs = await CreatorRitual.find({ isExpired: false, expiresAt: { $gt: new Date() } })
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit)
