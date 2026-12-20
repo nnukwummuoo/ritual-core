@@ -56,7 +56,7 @@ const creatorRitualSchema = new mongoose.Schema({
     // Engagement
     views: { type: Number, default: 0 },
     likes: { type: Number, default: 0 },
-    goldTotal: { type: Number, default: 0 }, // total Gold tipped on this ritual
+    goldTotal: { type: Number, default: 0 }, // total Gold gifted on this ritual
     likedBy: [{ type: String }],
     comments: [{
         userId: String,

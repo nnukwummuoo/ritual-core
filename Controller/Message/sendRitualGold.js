@@ -5,7 +5,7 @@ const historydb = require("../../Creators/mainbalance");
 const admindb = require("../../Creators/admindb");
 const blockdb = require("../../Creators/BlockedDB");
 const CreatorRitual = require("../../models/CreatorRitual");
-const { pushActivityNotification } = require("../../utiils/sendPushnot");
+const { pushActivityNotification, pushAdminNotification } = require("../../utiils/sendPushnot");
 const RitualGift = require("../../models/RitualGift");
 const { getViewer } = require("../../utiils/viewerAccess");
 
@@ -134,10 +134,14 @@ creditedCreator = cr.modifiedCount > 0;
       return res.status(500).json({ ok: false, message: "Couldn't send your Gold. You were not charged." });
     }
 
-    try {
-      const text = `${anonymous ? "Someone" : senderTag} sent you ${amount} Gold on your ritual`;
+   try {
+      const text = `🪙 ${anonymous ? "A fan" : senderTag} gifted ${amount} Gold on your ritual`;
       await admindb.create({ userid: toid, message: text, seen: false });
-      await pushActivityNotification(toid, text, "gold_gift");
+      await pushAdminNotification(toid, text, "gold_gift", {
+        title: "Gold on your ritual",
+        type: "activity",
+        url: "/ritual",
+      });
     } catch (e) { console.error("ritual gold notification failed", e); }
 
     return res.status(200).json({ ok: true, balance: num(debited.balance), goldTotal });
