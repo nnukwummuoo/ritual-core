@@ -136,7 +136,7 @@ creditedCreator = cr.modifiedCount > 0;
 
    try {
       const text = `🪙 ${anonymous ? "A fan" : senderTag} gifted ${amount} Gold on your ritual`;
-      await admindb.create({ userid: toid, message: text, seen: false });
+      await admindb.create({ userid: toid, message: text, title: "Gold on your ritual", seen: false });
       await pushAdminNotification(toid, text, "gold_gift", {
         title: "Gold on your ritual",
         type: "activity",
