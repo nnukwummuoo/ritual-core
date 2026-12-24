@@ -9,14 +9,23 @@ const pushmessage = async (userid, message, icon, options = {}) => {
 
 
   if (online) {
+   // W3C Declarative Web Push payload (Safari 18.4+ / Firefox render this natively,
+    // Chrome and older browsers pass it to the service worker, which unwraps it)
+    const SITE_ORIGIN = (process.env.SITE_URL || "https://mmeko.com").replace(/\/$/, "");
+    const abs = (p) => (/^https?:\/\//i.test(p || "") ? p : `${SITE_ORIGIN}${(p || "/").startsWith("/") ? "" : "/"}${p || "/"}`);
+    const pushType = options.type || "notification";
     let datasend = JSON.stringify({
-      message: message,
-      userid: userid,
-      icon: icon,
-      title: options.title || "Mmeko",
-      url: options.url || "/",
-      type: options.type || "notification",
-      ...options
+      web_push: 8030,
+      notification: {
+        title: options.title || "Mmeko",
+        navigate: abs(options.url || "/"),
+        body: message,
+        icon: abs(options.icon || icon || "/icons/m-logo.png"),
+        badge: abs("/icons/m-logo.png"),
+        tag: `mmeko-${pushType}-${Date.now()}`,
+        silent: false,
+        data: { type: pushType, userid: String(userid) },
+      },
     });
     
 
