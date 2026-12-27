@@ -461,9 +461,22 @@ io.on("connection", (socket) => {
         return;
       }
 
-      let info = await MYID(newdata.fromid);
+     let info = await MYID(newdata.fromid);
 
-     const data = { ...newdata, ...info, coin: false }; // Gold messages only come from /api/chat-gold
+      // PPV is server-controlled: only a verified creator with PPV enabled can send it,
+      // and the price always comes from their saved setting, never from the client.
+      const { isPPV: _a, ppvPrice: _b, unlockedBy: _c, ...cleanData } = newdata;
+      let ppvFields = { isPPV: false, ppvPrice: 0, unlockedBy: [] };
+      if (newdata.isPPV) {
+        const sellerDoc = await require("./Creators/userdb")
+          .findById(newdata.fromid)
+          .select("creator_verified ppvEnabled ppvPrice");
+        if (sellerDoc && sellerDoc.creator_verified && sellerDoc.ppvEnabled) {
+          ppvFields = { isPPV: true, ppvPrice: Number(sellerDoc.ppvPrice) || 100, unlockedBy: [] };
+        }
+      }
+
+      const data = { ...cleanData, ...info, ...ppvFields, coin: false }; // Gold messages only come from /api/chat-gold
       const savedMsg = await Livechats({ ...data });
 
       // Include the database _id in the data being broadcasted

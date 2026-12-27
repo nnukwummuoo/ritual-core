@@ -71,18 +71,43 @@ const unlockMessage = async (req, res) => {
             return res.status(200).json({ ok: true, message: "Already unlocked", content: message.content, files: message.files });
         }
 
-        // Check if user is the sender 
-        if (message.fromid === userid) {
+       // Check if user is the sender 
+        if (String(message.fromid) === String(userid)) {
             return res.status(200).json({ ok: true, message: "You are the sender", content: message.content, files: message.files });
         }
 
+        // Only the person this was sent to can buy it
+        if (String(message.toid) !== String(userid)) {
+            return res.status(403).json({ ok: false, message: "This message was not sent to you" });
+        }
+
+        // Only a verified creator can earn from PPV
+        const seller = await userdb.findById(message.fromid).select("creator_verified");
+        if (!seller || !seller.creator_verified) {
+            return res.status(403).json({ ok: false, message: "This message can't be unlocked" });
+        }
+
+        // Claim the unlock atomically so two parallel requests can't both charge
+        const claimed = await messagedb.findOneAndUpdate(
+            { _id: messageid, unlockedBy: { $ne: String(userid) } },
+            { $addToSet: { unlockedBy: String(userid) } },
+            { new: true }
+        );
+        if (!claimed) {
+            return res.status(200).json({ ok: true, message: "Already unlocked", content: message.content, files: message.files });
+        }
+
         const viewer = await userdb.findById(userid);
-        if (!viewer) return res.status(404).json({ ok: false, message: "Viewer not found" });
+        if (!viewer) {
+            await messagedb.updateOne({ _id: messageid }, { $pull: { unlockedBy: String(userid) } });
+            return res.status(404).json({ ok: false, message: "Viewer not found" });
+        }
 
         const price = message.ppvPrice;
         const currentBalance = parseFloat(viewer.balance || "0");
 
-        if (currentBalance < price) {
+       if (currentBalance < price) {
+            await messagedb.updateOne({ _id: messageid }, { $pull: { unlockedBy: String(userid) } });
             return res.status(400).json({ ok: false, message: `Insufficient balance. You need ${price} gold.`, code: "INSUFFICIENT_FUNDS" });
         }
 
@@ -136,8 +161,7 @@ const unlockMessage = async (req, res) => {
         }
 
         // Mark as unlocked
-       message.unlockedBy.push(userid);
-        await message.save();
+// already recorded by the atomic claim above
 
         // Tell the creator, live, which exact PPV was bought
         const io = req.app.get("io");

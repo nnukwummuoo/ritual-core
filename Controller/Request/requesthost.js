@@ -3,6 +3,7 @@ const userdb = require("../../Creators/userdb")
 const creatordb = require("../../Creators/creators")
 const historydb = require("../../Creators/mainbalance")
 const admindb = require("../../Creators/admindb")
+const blockdb = require("../../Creators/BlockedDB")
 let sendEmail = require("../../utiils/sendEmailnot")
 let { pushActivityNotification } = require("../../utiils/sendPushnot")
 const crypto = require("crypto")
@@ -43,6 +44,10 @@ const createLike = async (req, res) => {
             return res.status(404).json({ "ok": false, 'message': 'User not found' })
         }
 
+if (user.banned === true) {
+            return res.status(403).json({ "ok": false, 'message': 'Your account can\'t do this' })
+        }
+
         // Server-side fan verification — the popup on the site is only a courtesy
         if (user.fan_verified !== true) {
             return res.status(403).json({
@@ -58,8 +63,24 @@ const createLike = async (req, res) => {
             return res.status(404).json({ "ok": false, 'message': 'Creator not found' })
         }
 
-        if (String(creatoremail.userid) === userid) {
+       if (String(creatoremail.userid) === userid) {
             return res.status(400).json({ "ok": false, 'message': 'You cannot book yourself' })
+        }
+
+        // Creator side: banned account, or either of you blocked the other
+        const creatorUser = await userdb.findById(creatoremail.userid).select("banned").lean()
+        if (!creatorUser || creatorUser.banned === true) {
+            return res.status(400).json({ "ok": false, 'message': 'This creator is not accepting requests right now' })
+        }
+
+        const isBlocked = await blockdb.findOne({
+            $or: [
+                { userid: userid, blocked_userid: String(creatoremail.userid) },
+                { userid: String(creatoremail.userid), blocked_userid: userid },
+            ],
+        }).lean()
+        if (isBlocked) {
+            return res.status(403).json({ "ok": false, 'message': 'You can\'t send a request to this creator' })
         }
 
         // Price and service type always come from the creator's own record
@@ -71,6 +92,18 @@ const createLike = async (req, res) => {
         }
 
         const normalizedType = (type || "").toLowerCase().trim();
+
+        // Date and time must be real, and the date must be upcoming (a day of slack for time zones)
+        const parsedDate = new Date(date)
+        const dayMs = 24 * 60 * 60 * 1000
+        if (
+            !date || Number.isNaN(parsedDate.getTime()) ||
+            parsedDate.getTime() < Date.now() - dayMs ||
+            parsedDate.getTime() > Date.now() + 60 * dayMs ||
+            !String(time || "").trim()
+        ) {
+            return res.status(400).json({ "ok": false, 'message': 'Please choose a valid upcoming date and time' })
+        }
 
         // Gold is held for Fan meet and Fan date only (calls are billed per minute)
         if (normalizedType !== "private show" && !normalizedType.includes("fan call")) {
