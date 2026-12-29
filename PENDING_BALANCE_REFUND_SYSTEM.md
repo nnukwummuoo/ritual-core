@@ -23,7 +23,7 @@ This system automatically handles pending balances when creator pages are delete
 
 **Main Functions:**
 - `refundPendingBalances()` - Scans all pending requests and refunds users if page is deleted
-- `processPortfolioDeletionRefund(creatorPortfolioId)` - Processes refunds when a specific page is deleted
+- `processPortfolioDeletionRefund(creatorPageId)` - Processes refunds when a specific page is deleted
 - `getPendingBalanceStats()` - Returns statistics about pending balances
 
 **Key Features:**

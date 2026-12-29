@@ -1,11 +1,11 @@
 let requestdb = require("../Creators/requsts")
 
- let request_history = async (creator_portfolio_id, userid)=>{
+ let request_history = async (creator_page_id, userid)=>{
 
-    // Get requests where user is creator (receiving requests) - only if creator_portfolio_id exists
+    // Get requests where user is creator (receiving requests) - only if creator_page_id exists
     let creatorRequests = [];
-    if (creator_portfolio_id) {
-      creatorRequests = await requestdb.find({creator_portfolio_id:creator_portfolio_id}).exec();
+    if (creator_page_id) {
+      creatorRequests = await requestdb.find({creator_page_id:creator_page_id}).exec();
     }
     
     // Get requests where user is fan (making requests)

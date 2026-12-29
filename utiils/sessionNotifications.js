@@ -13,7 +13,7 @@ const attempt = async (label, fn) => {
 
 const creatorUserIdFor = async (request) => {
   try {
-    const rec = await creatordb.findOne({ _id: request.creator_portfolio_id }).exec();
+    const rec = await creatordb.findOne({ _id: request.creator_page_id }).exec();
     return rec?.userid || null;
   } catch {
     return null;

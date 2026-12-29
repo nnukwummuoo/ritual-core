@@ -63,7 +63,7 @@ const getMyCreator = async (req, res) => {
               vipEndDate: user.vipEndDate || null
             };
             isOnline = user.active || false;
-            firstPortfolioCreatedAt = user.first_portfolio_created_at || null;
+            firstPortfolioCreatedAt = user.first_page_created_at || null;
 
             // Check if current user is following this creator
             if (userid && user.followers && user.followers.includes(userid)) {

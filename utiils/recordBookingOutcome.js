@@ -8,7 +8,7 @@ const recordBookingOutcome = async (request, outcome, extra = {}) => {
     if (!request) return;
     
 
-    const creatorUserId = await resolveCreatorUserId(request.creator_portfolio_id);
+    const creatorUserId = await resolveCreatorUserId(request.creator_page_id);
     if (!creatorUserId) return;
 
     await outcomedb.updateOne(

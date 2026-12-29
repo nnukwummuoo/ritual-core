@@ -9,7 +9,7 @@ let { pushActivityNotification } = require("../../utiils/sendPushnot");
 const createFanRequest = async (req, res) => {
   const {
     userid,
-    creator_portfolio_id,
+    creator_page_id,
     type,
     time,
     place,
@@ -17,7 +17,7 @@ const createFanRequest = async (req, res) => {
     price
   } = req.body;
 
-  if (!creator_portfolio_id || !userid) {
+  if (!creator_page_id || !userid) {
     return res.status(400).json({
       ok: false,
       message: "User ID or Creator ID invalid!!"
@@ -27,7 +27,7 @@ const createFanRequest = async (req, res) => {
   try {
     // Get user and creator data
     const user = await userdb.findOne({ _id: userid }).exec();
-    const creator = await creatordb.findOne({ _id: creator_portfolio_id }).exec();
+    const creator = await creatordb.findOne({ _id: creator_page_id }).exec();
 
     if (!user) {
       return res.status(404).json({
@@ -77,7 +77,7 @@ const createFanRequest = async (req, res) => {
     // Create request record
 const requestData = {
   userid,
-  creator_portfolio_id,
+  creator_page_id,
   type,
   place,
   time,

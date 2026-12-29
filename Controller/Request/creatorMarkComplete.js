@@ -32,14 +32,14 @@ const creatorMarkComplete = async (req, res) => {
       return res.status(404).json({ ok: false, message: "Booking not found" });
     }
 
-    // Only the creator this booking belongs to may do this. creator_portfolio_id can be
+    // Only the creator this booking belongs to may do this. creator_page_id can be
     // either the creator's user id or the page record id, so accept both.
-    const ownerIds = [String(request.creator_portfolio_id)];
+    const ownerIds = [String(request.creator_page_id)];
     try {
-      const page = await creatordb.findOne({ _id: request.creator_portfolio_id }).exec();
+      const page = await creatordb.findOne({ _id: request.creator_page_id }).exec();
       if (page?.userid) ownerIds.push(String(page.userid));
     } catch {
-      // creator_portfolio_id wasn't a valid page _id — fine, user-id match still applies
+      // creator_page_id wasn't a valid page _id — fine, user-id match still applies
     }
     if (!ownerIds.includes(creatorUserId)) {
       return res.status(403).json({ ok: false, message: "This booking does not belong to you" });

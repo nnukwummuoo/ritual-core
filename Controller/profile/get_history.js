@@ -19,10 +19,10 @@ const readHistory = async (req, res) => {
     userid: userid,
   });
   
-  // Get creator_portfolio_id from the creator record
-  let creator_portfolio_id = null;
+  // Get creator_page_id from the creator record
+  let creator_page_id = null;
   if (currentCreator && currentCreator.length > 0) {
-    creator_portfolio_id = currentCreator[0]._id;
+    creator_page_id = currentCreator[0]._id;
   }
   
 
@@ -50,8 +50,8 @@ const readHistory = async (req, res) => {
     }
 
     gift_count = String(await getGift(userid));
-    if (creator_portfolio_id) {
-      request_count = String(await getRequest(creator_portfolio_id, userid));
+    if (creator_page_id) {
+      request_count = String(await getRequest(creator_page_id, userid));
     } else {
       // If user is not a creator, only count fan requests
       request_count = String(await getRequest(null, userid));

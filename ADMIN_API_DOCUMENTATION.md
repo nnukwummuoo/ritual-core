@@ -156,7 +156,7 @@ Get comprehensive statistics for a specific user.
       "country": "USA",
       "active": true,
       "creator_verified": true,
-      "creator_portfolio": true,
+      "creator_page": true,
       "isVip": false,
       "createdAt": "2024-01-01T00:00:00.000Z",
       "updatedAt": "2024-01-15T00:00:00.000Z"

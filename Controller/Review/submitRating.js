@@ -64,7 +64,7 @@ exports.submitRating = async (req, res) => {
     }
 
     const bookingFanId = String(bookingRequest.userid);
-    const bookingCreatorUserId = await resolveCreatorUserId(bookingRequest.creator_portfolio_id);
+    const bookingCreatorUserId = await resolveCreatorUserId(bookingRequest.creator_page_id);
     const bodyCreatorUserId = await resolveCreatorUserId(creatorId);
 
     // The ids sent by the browser must be the real people on this booking

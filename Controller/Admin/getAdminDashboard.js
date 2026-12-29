@@ -20,7 +20,7 @@ const getAdminDashboard = async (req, res) => {
         const activeUsers = await userdb.countDocuments({ active: true }).exec();
         
         // Get creator count
-        const creatorCount = await userdb.countDocuments({ creator_portfolio: true }).exec();
+        const creatorCount = await userdb.countDocuments({ creator_page: true }).exec();
         
         // Get verified creators count
         const verifiedCreators = await userdb.countDocuments({ creator_verified: true }).exec();

@@ -73,8 +73,8 @@ const readProfile = async (req, res) => {
       joined_month: `${du._id.getTimestamp().getMonth()}`,
       joined_year: `${du._id.getTimestamp().getFullYear()}`,
       following: du?.following.includes(clientid),
-      creator_portfolio: false,
-      creator_portfolio_id: "",
+      creator_page: false,
+      creator_page_id: "",
       creatortype: "",
       dob: dob,
       likecount: 0,
@@ -148,16 +148,16 @@ const readProfile = async (req, res) => {
     //   }
     // }
 
-    let creator_portfolio = await creatordb
+    let creator_page = await creatordb
       .findOne({
         userid: userid,
       })
       .exec();
 
-    if (creator_portfolio) {
-      user.creator_portfolio = true;
-      user.creator_portfolio_id = creator_portfolio._id;
-      user.creatortype = creator_portfolio.hosttype;
+    if (creator_page) {
+      user.creator_page = true;
+      user.creator_page_id = creator_page._id;
+      user.creatortype = creator_page.hosttype;
     }
 
     if (postDB.length > 0) {

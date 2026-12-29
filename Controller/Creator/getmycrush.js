@@ -32,7 +32,7 @@ const createCreator = async (req,res)=>{
            let addlist = []
 
            for(let i = 0; i < currentuser.length; i++){
-            let creator = await creatordb.findOne({_id:currentuser[i].creator_portfolio_id})
+            let creator = await creatordb.findOne({_id:currentuser[i].creator_page_id})
             
             if(creator){
               let mycreator = {

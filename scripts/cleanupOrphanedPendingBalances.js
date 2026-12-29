@@ -22,7 +22,7 @@ const cleanupOrphanedPendingBalances = async () => {
       try {
         // Check if the creator page still exists
         const creatorExists = await creatordb.findOne({
-          _id: request.creator_portfolio_id
+          _id: request.creator_page_id
         }).exec();
 
         if (!creatorExists) {
@@ -84,12 +84,12 @@ const cleanupOrphanedPendingBalances = async () => {
  * Validate page existence for a specific request
  * This can be used in real-time request processing
  */
-const validatePortfolioExists = async (creatorPortfolioId) => {
+const validatePortfolioExists = async (creatorPageId) => {
   try {
-    const creator = await creatordb.findOne({ _id: creatorPortfolioId }).exec();
+    const creator = await creatordb.findOne({ _id: creatorPageId }).exec();
     return !!creator;
   } catch (error) {
-    console.error(`Error validating page ${creatorPortfolioId}:`, error);
+    console.error(`Error validating page ${creatorPageId}:`, error);
     return false;
   }
 };
@@ -98,11 +98,11 @@ const validatePortfolioExists = async (creatorPortfolioId) => {
  * Process a single request refund when page is deleted
  * This can be called when a page is deleted
  */
-const processPortfolioDeletionRefund = async (creatorPortfolioId) => {
+const processPortfolioDeletionRefund = async (creatorPageId) => {
   try {
     // Find all pending requests for this page
     const pendingRequests = await requestdb.find({
-      creator_portfolio_id: creatorPortfolioId,
+      creator_page_id: creatorPageId,
       status: { $in: ["request", "pending"] }
     }).exec();
 
@@ -175,13 +175,13 @@ const getPendingBalanceStats = async () => {
 
     for (const request of pendingRequests) {
       const creatorExists = await creatordb.findOne({
-        _id: request.creator_portfolio_id
+        _id: request.creator_page_id
       }).exec();
 
       if (!creatorExists) {
         orphanedCount++;
         orphanedAmount += parseFloat(request.price) || 0;
-        orphanedPortfolios.add(request.creator_portfolio_id);
+        orphanedPortfolios.add(request.creator_page_id);
       }
     }
 

@@ -1451,11 +1451,11 @@ startPruneDeadTransactionsCron();
 
         // The fan is the one sending the billing event (currentUserId), not necessarily the caller
         const fanId = currentUserId; // Fan is the one paying
-        const creator_portfolio_id = currentUserId === call.callerid ? call.clientid : call.callerid;
+        const creator_page_id = currentUserId === call.callerid ? call.clientid : call.callerid;
 
         console.log('💰 [Billing] Corrected user roles:', {
           fanId,
-          creator_portfolio_id,
+          creator_page_id,
           originalCallerId: call.callerid,
           originalClientId: call.clientid,
           currentUserId
@@ -1488,13 +1488,13 @@ startPruneDeadTransactionsCron();
           }
 
           // Add to creator's earnings
-          const creator = await userdb.findOne({ _id: creator_portfolio_id }).exec();
+          const creator = await userdb.findOne({ _id: creator_page_id }).exec();
           if (creator) {
             creator.earnings = (creator.earnings || 0) + amount;
             await creator.save();
 
             // Update main balance record
-            const balanceRecord = await mainbalance.findOne({ userid: creator_portfolio_id }).exec();
+            const balanceRecord = await mainbalance.findOne({ userid: creator_page_id }).exec();
             if (balanceRecord) {
               balanceRecord.earnings = (balanceRecord.earnings || 0) + amount;
               await balanceRecord.save();
@@ -1521,7 +1521,7 @@ startPruneDeadTransactionsCron();
             await mainbalance.create(creatorHistory);
             console.log('📝 [Billing] Created creator transaction history:', creatorHistory);
             console.log('📝 [Billing] Creator IDs:', {
-              portfolioId: creator_portfolio_id,
+              portfolioId: creator_page_id,
               actualCreatorId: creator._id,
               creatorUsername: creator.username
             });
@@ -1529,7 +1529,7 @@ startPruneDeadTransactionsCron();
             // Billing successful
             console.log('✅ [Billing] Billing successful:', {
               fanId,
-              creator_portfolio_id,
+              creator_page_id,
               amount,
               minute,
               newFanBalance: fan.balance,
@@ -1545,7 +1545,7 @@ startPruneDeadTransactionsCron();
               minute: minute
             });
 
-            io.to(`user_${creator_portfolio_id}`).emit('balance_updated', {
+            io.to(`user_${creator_page_id}`).emit('balance_updated', {
               earnings: creator.earnings,
               type: 'earn',
               amount: amount,

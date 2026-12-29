@@ -22,8 +22,8 @@ const checkPortfolio = async (req, res) => {
 
         return res.status(200).json({
             ok: true,
-            hasPortfolio: user.creator_portfolio === true,
-            portfolioId: user.creator_portfolio_id || null,
+            hasPortfolio: user.creator_page === true,
+            portfolioId: user.creator_page_id || null,
         });
     } catch (err) {
         return res.status(500).json({

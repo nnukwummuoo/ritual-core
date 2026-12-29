@@ -37,7 +37,7 @@ exports.getBookings = async (req, res) => {
     const bookings = await requestdb.find(query).sort(sort).lean();
 
     const fanIds = [...new Set(bookings.map((b) => b.userid).filter(Boolean))];
-    const creatorPortfolioIds = [...new Set(bookings.map((b) => b.creator_portfolio_id).filter(Boolean))];
+    const creatorPortfolioIds = [...new Set(bookings.map((b) => b.creator_page_id).filter(Boolean))];
 
     const [fans, creators] = await Promise.all([
       userdb.find({ _id: { $in: fanIds } }).select("_id firstname lastname username").lean(),
@@ -49,7 +49,7 @@ exports.getBookings = async (req, res) => {
 
     let enriched = bookings.map((b) => {
       const fan = fanMap.get(String(b.userid));
-      const creator = creatorMap.get(String(b.creator_portfolio_id));
+      const creator = creatorMap.get(String(b.creator_page_id));
       const fanName = fan
         ? (fan.firstname && fan.lastname ? `${fan.firstname} ${fan.lastname}` : fan.firstname || fan.username || "Unknown fan")
         : "Unknown fan";
@@ -65,7 +65,7 @@ exports.getBookings = async (req, res) => {
         place: b.place,
         price: b.price,
         userid: b.userid,
-        creator_portfolio_id: b.creator_portfolio_id,
+        creator_page_id: b.creator_page_id,
         creatorUserid: creator?.userid || null,
         fanName,
         creatorName,

@@ -7,7 +7,7 @@ let { pushActivityNotification } = require("../../utiils/sendPushnot");
 
 const createLike = async (req, res) => {
   const userid = req.body.userid;
-  const creator_portfolio_id = req.body.creator_portfolio_id;
+  const creator_page_id = req.body.creator_page_id;
   const time = req.body.time;
   const date = req.body.date;
 
@@ -25,7 +25,7 @@ const createLike = async (req, res) => {
     let user = users.find((value) => {
       return (
         String(value.status) === "accepted" &&
-        String(value.creator_portfolio_id) === String(creator_portfolio_id) &&
+        String(value.creator_page_id) === String(creator_page_id) &&
         String(value.time) === String(time) &&
         String(value.date) === String(date)
       );
@@ -40,7 +40,7 @@ const createLike = async (req, res) => {
     }
 
     // getting creator for knowing it request price
-    let creator = await creatordb.findOne({ _id: user.creator_portfolio_id }).exec();
+    let creator = await creatordb.findOne({ _id: user.creator_page_id }).exec();
     let price = parseFloat(creator.price);
     console.log("creator price " + price);
 

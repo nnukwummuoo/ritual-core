@@ -2,11 +2,11 @@ const mongoose = require("mongoose");
 const creatordb = require("../Creators/creators");
 const userdb = require("../Creators/userdb");
 
-// request.creator_portfolio_id can be the creator's user id OR the page _id.
+// request.creator_page_id can be the creator's user id OR the page _id.
 // Always resolve to the creator's USER id.
-const resolveCreatorUserId = async (creatorPortfolioId) => {
-  if (!creatorPortfolioId) return null;
-  const key = String(creatorPortfolioId);
+const resolveCreatorUserId = async (creatorPageId) => {
+  if (!creatorPageId) return null;
+  const key = String(creatorPageId);
 
   let profile = await creatordb.findOne({ userid: key }).select("userid").lean();
   if (!profile && mongoose.isValidObjectId(key)) {
@@ -25,7 +25,7 @@ const getRequestRole = async (req, request) => {
 
   if (me === String(request.userid)) return "fan";
 
-  const creatorUserId = await resolveCreatorUserId(request.creator_portfolio_id);
+  const creatorUserId = await resolveCreatorUserId(request.creator_page_id);
   if (creatorUserId && me === creatorUserId) return "creator";
 
   const u = await userdb.findById(me).select("admin").lean();

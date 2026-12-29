@@ -30,11 +30,11 @@ const deleteAcc = async (req, res) => {
 
     console.log("👤 [deleteAcc] User found:", {
       userid,
-      isCreator: user.creator_portfolio
+      isCreator: user.creator_page
     });
 
     // Check if user is a creator and delete page
-    if (user.creator_portfolio) {
+    if (user.creator_page) {
       console.log('🎨 [deleteAcc] Deleting creator page...');
 
       // Get creator data
@@ -102,9 +102,9 @@ const deleteAcc = async (req, res) => {
 
     return res.status(200).json({
       "ok": true,
-      "message": `Account deleted successfully${user.creator_portfolio ? ' (including creator page)' : ''}`,
+      "message": `Account deleted successfully${user.creator_page ? ' (including creator page)' : ''}`,
       "id": userid,
-      "wasCreator": user.creator_portfolio || false
+      "wasCreator": user.creator_page || false
     });
 
   } catch (err) {

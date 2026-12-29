@@ -40,7 +40,7 @@ async function testCreatorData() {
       console.log('hostid:', firstCreator.hostid);
       console.log('_id:', firstCreator._id);
       console.log('id:', firstCreator.id);
-      console.log('creator_portfolio_id:', firstCreator.creator_portfolio_id);
+      console.log('creator_page_id:', firstCreator.creator_page_id);
       console.log('userid:', firstCreator.userid);
       console.log('name:', firstCreator.name);
       

@@ -22,8 +22,8 @@ const createCreator = async (req, res) => {
       seen: false
     }
     const user = userdb.findOne({ "_id": userid })
-    user.creator_portfolio_id = "";
-    user.creator_portfolio = false
+    user.creator_page_id = "";
+    user.creator_page = false
     await user.save()
     await admindb.create(respond)
 

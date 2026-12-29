@@ -26,7 +26,7 @@ const updatePost = async (req,res)=>{
   
    try{
         // Check if user is a creator and delete page
-        if (user.creator_portfolio) {
+        if (user.creator_page) {
             console.log('Deleting creator page for user:', userid);
             
             // Get creator data
@@ -88,9 +88,9 @@ const updatePost = async (req,res)=>{
 
         return res.status(200).json({
             "ok": true,
-            "message": `User deleted successfully${user.creator_portfolio ? ' (including creator page)' : ''}`,
+            "message": `User deleted successfully${user.creator_page ? ' (including creator page)' : ''}`,
             "id": userid,
-            "wasCreator": user.creator_portfolio || false
+            "wasCreator": user.creator_page || false
         });
    }catch(err){
        console.error('Error deleting user:', err);

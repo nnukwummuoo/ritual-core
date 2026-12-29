@@ -18,7 +18,7 @@ const getAllFanRequests = async (req, res) => {
     // Filter out requests with missing required fields
     const fanRequests = await requestdb.find({
       userid: userid,
-      creator_portfolio_id: { $exists: true, $ne: null, $ne: "" }
+      creator_page_id: { $exists: true, $ne: null, $ne: "" }
     })
       .sort({ createdAt: -1 })
       .exec();
@@ -30,7 +30,7 @@ const getAllFanRequests = async (req, res) => {
 
     if (creator) {
       creatorRequests = await requestdb.find({
-        creator_portfolio_id: creator._id,
+        creator_page_id: creator._id,
         userid: { $exists: true, $ne: null, $ne: "" }
       })
         .sort({ createdAt: -1 })
@@ -55,7 +55,7 @@ const getAllFanRequests = async (req, res) => {
     // Pre-fetch all creator data to avoid multiple database calls
     const creatorPortfolioIds = uniqueRequests
       .filter(req => req._userRole === 'fan')
-      .map(req => req.creator_portfolio_id);
+      .map(req => req.creator_page_id);
 
     const creatorDataMap = new Map();
     if (creatorPortfolioIds.length > 0) {
@@ -85,7 +85,7 @@ const getAllFanRequests = async (req, res) => {
           userType = 'creator';
         } else if (isFan) {
           // Current user is fan, get creator details
-          const creatorData = creatorDataMap.get(request.creator_portfolio_id.toString());
+          const creatorData = creatorDataMap.get(request.creator_page_id.toString());
           // Also get the creator's user data for VIP status and profile photo
           const creatorUserData = await userdb.findOne({ _id: creatorData?.userid }).exec();
 
@@ -135,7 +135,7 @@ const getAllFanRequests = async (req, res) => {
             // Request has expired, update status
             if (request._mongooseDoc && request._mongooseDoc.status !== 'expired') {
               // Only save if required fields are present
-              if (request._mongooseDoc.creator_portfolio_id && request._mongooseDoc.userid) {
+              if (request._mongooseDoc.creator_page_id && request._mongooseDoc.userid) {
                 request._mongooseDoc.status = 'expired';
                 await request._mongooseDoc.save();
               }
@@ -158,7 +158,7 @@ const getAllFanRequests = async (req, res) => {
             // Request has expired, update status
             if (request._mongooseDoc && request._mongooseDoc.status !== 'expired') {
               // Only save if required fields are present
-              if (request._mongooseDoc.creator_portfolio_id && request._mongooseDoc.userid) {
+              if (request._mongooseDoc.creator_page_id && request._mongooseDoc.userid) {
                 request._mongooseDoc.status = 'expired';
                 await request._mongooseDoc.save();
               }
@@ -176,7 +176,7 @@ const getAllFanRequests = async (req, res) => {
         } else if (isFan) {
           // Current user is fan, target user is the creator
           // Get creator's user ID from the pre-fetched creator data
-          const creatorData = creatorDataMap.get(request.creator_portfolio_id.toString());
+          const creatorData = creatorDataMap.get(request.creator_page_id.toString());
           if (creatorData && creatorData.userid) {
             targetUserId = creatorData.userid;
           }
@@ -233,7 +233,7 @@ const getAllFanRequests = async (req, res) => {
           price: request.price,
           timeRemaining,
           userid: request.userid,
-          creator_portfolio_id: request.creator_portfolio_id,
+          creator_page_id: request.creator_page_id,
           targetUserId: targetUserId, // Add target user ID for profile navigation
           hosttype: request.type, // Use request's type field which contains the host type
           otherUser: finalOtherUser,

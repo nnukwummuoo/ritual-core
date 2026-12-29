@@ -99,14 +99,14 @@ const getOrphanedRequests = async (req, res) => {
     
     for (const request of pendingRequests) {
       const creatorExists = await creatordb.findOne({
-        _id: request.creator_portfolio_id
+        _id: request.creator_page_id
       }).exec();
 
       if (!creatorExists) {
         orphanedRequests.push({
           requestId: request._id,
           userid: request.userid,
-          creator_portfolio_id: request.creator_portfolio_id,
+          creator_page_id: request.creator_page_id,
           type: request.type,
           price: request.price,
           status: request.status,

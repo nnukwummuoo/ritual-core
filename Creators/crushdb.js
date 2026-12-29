@@ -3,7 +3,7 @@ const Scheme = mongoose.Schema;
 
 const markertdata = new Scheme({
 
-     creator_portfolio_id:{
+     creator_page_id:{
         type:String,
         required : true
     },

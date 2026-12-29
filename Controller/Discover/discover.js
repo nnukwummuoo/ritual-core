@@ -46,7 +46,7 @@ exports.getUsersWithMostFans = async (req, res) => {
           photoLink: photo?.photoLink || '',
           followersCount: item.followersCount,
           isCreator: !!creator,
-          creatorPortfolioId: creator?._id || null,
+          creatorPageId: creator?._id || null,
           hosttype: creator?.hosttype || null,
           isVip: user.isVip || false,
           vipEndDate: user.vipEndDate || null,
@@ -207,7 +207,7 @@ exports.searchUsers = async (req, res) => {
           username: user.username || '',
           photoLink: photo?.photoLink || '',
           isCreator: false, // Always false for user entries
-          creatorPortfolioId: null,
+          creatorPageId: null,
           hosttype: null,
           resultType: 'user', // Mark as user type
           isVip: user.isVip || false,
@@ -240,7 +240,7 @@ exports.searchUsers = async (req, res) => {
           username: user.username || '',
           photoLink: displayImage,
           isCreator: true, // Always true for creator entries
-          creatorPortfolioId: creator._id,
+          creatorPageId: creator._id,
           hosttype: creator.hosttype || 'Fan Meet',
           resultType: 'creator', // Mark as creator type
           isVip: user.isVip || false,

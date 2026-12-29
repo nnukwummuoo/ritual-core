@@ -28,8 +28,8 @@ const editUser = async (req, res) => {
         const allowedFields = [
     'firstname', 'lastname', 'email', 'gender', 'country', 'age', 'dob',
     'username', 'bio', 'balance', 'withdrawbalance', 'coinBalance',
-    'pending', 'earnings', 'active', 'admin', 'creator_verified', 'creator_portfolio',
-    'Creator_Application_status', 'creator_portfolio_id', 'isVip',
+    'pending', 'earnings', 'active', 'admin', 'creator_verified', 'creator_page',
+    'Creator_Application_status', 'creator_page_id', 'isVip',
     'vipStartDate', 'vipEndDate', 'vipAutoRenewal',
     'rewardBalance', 'referralCount', 'referralCode', 'referredBy',
     'ppvStatus', 'ppvEnabled', 'ppvPrice',
@@ -60,7 +60,7 @@ const editUser = async (req, res) => {
         }
 
         // If user is a creator, update creator information
-        if (user.creator_portfolio && updates.creator_verified !== undefined) {
+        if (user.creator_page && updates.creator_verified !== undefined) {
             await creators.updateOne(
                 { userid: userId },
                 { $set: { verify: updates.creator_verified ? 'verified' : 'unverified' } }

@@ -6,7 +6,7 @@ const admindb = require("../../Creators/admindb");
 
 const createLike = async (req, res) => {
   const userid = req.body.userid;
-  const creator_portfolio_id = req.body.creator_portfolio_id;
+  const creator_page_id = req.body.creator_page_id;
 
   if (!userid) {
     return res.status(400).json({ ok: false, message: "user Id invalid!!" });
@@ -19,8 +19,8 @@ const createLike = async (req, res) => {
 
     let creator = [];
 
-    if (creator_portfolio_id) {
-      let mod = await requestdb.find({ creator_portfolio_id: creator_portfolio_id }).exec();
+    if (creator_page_id) {
+      let mod = await requestdb.find({ creator_page_id: creator_page_id }).exec();
       creator = mod
         // .filter((value) => {
         //   return (
@@ -77,7 +77,7 @@ const createLike = async (req, res) => {
           type: creator[i].type,
           date: creator[i].date,
           time: creator[i].time,
-          creator_portfolio_id: creator[i].creator_portfolio_id,
+          creator_page_id: creator[i].creator_page_id,
           id: creator[i]._id,
           place: creator[i].place,
           clientid: creator[i].userid,
@@ -89,7 +89,7 @@ const createLike = async (req, res) => {
     }
 
     for (let i = 0; i < user.length; i++) {
-      let image = await creatordb.findOne({ _id: user[i].creator_portfolio_id }).exec();
+      let image = await creatordb.findOne({ _id: user[i].creator_page_id }).exec();
 
       if (image?.photolink) {
         let photo = image.photolink.split(",");
@@ -101,7 +101,7 @@ const createLike = async (req, res) => {
           type: user[i].type,
           date: user[i].date,
           time: user[i].time,
-          creator_portfolio_id: user[i].creator_portfolio_id,
+          creator_page_id: user[i].creator_page_id,
           id: user[i]._id,
           creatoruserid: image.userid,
           amount: image.price,
@@ -129,7 +129,7 @@ const createLike = async (req, res) => {
     });
 
     for (let i = 0; i < user.length; i++) {
-      let image = await creatordb.findOne({ _id: user[i].creator_portfolio_id }).exec();
+      let image = await creatordb.findOne({ _id: user[i].creator_page_id }).exec();
       if (image) {
         let photo = image.creatorfiles[0]?.creatorfilelink || "";
 
@@ -140,7 +140,7 @@ const createLike = async (req, res) => {
           type: user[i].type,
           date: user[i].date,
           time: user[i].time,
-          creator_portfolio_id: user[i].creator_portfolio_id,
+          creator_page_id: user[i].creator_page_id,
           accepted: "accepted",
           id: user[i]._id,
           creatoruserid: image.userid,

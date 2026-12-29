@@ -1,12 +1,12 @@
 const crushdb = require("../../Creators/crushdb");
 
 const createCreator = async (req, res) => {
-  const creator_portfolio_id = req.body.creator_portfolio_id;
+  const creator_page_id = req.body.creator_page_id;
   const userid = req.body.userid;
 
-  console.log('🔍 [addcrush] Backend received:', { creator_portfolio_id, userid });
+  console.log('🔍 [addcrush] Backend received:', { creator_page_id, userid });
 
-  if (!creator_portfolio_id && !userid) {
+  if (!creator_page_id && !userid) {
     console.log('❌ [addcrush] Missing required fields');
     return res
       .status(400)
@@ -24,7 +24,7 @@ const createCreator = async (req, res) => {
 
     // Check if this specific user already has this creator in their crush list
     let currentuser = await crushdb.findOne({ 
-      creator_portfolio_id: creator_portfolio_id,
+      creator_page_id: creator_page_id,
       userid: userid 
     }).exec();
     console.log('🔍 [addcrush] Checking existing crush for current user:', currentuser);
@@ -37,7 +37,7 @@ const createCreator = async (req, res) => {
     }
 
     let crush = {
-      creator_portfolio_id: creator_portfolio_id,
+      creator_page_id: creator_page_id,
       userid: userid,
     };
 

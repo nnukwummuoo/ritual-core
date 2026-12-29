@@ -151,7 +151,7 @@ const updatePost = async (req, res) => {
           },
           requestsReceivedCount: 0, // Can be populated later if needed
           isCreator: { $gt: [{ $size: '$creatorData' }, 0] },
-          creator_portfolio_id: {
+          creator_page_id: {
             $cond: {
               if: { $gt: [{ $size: '$creatorData' }, 0] },
               then: { $arrayElemAt: ['$creatorData._id', 0] },

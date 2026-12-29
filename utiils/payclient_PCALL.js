@@ -4,13 +4,13 @@ let userdb = require("../Creators/userdb")
 historydb = require("../Creators/mainbalance")
 const pay = async(userid,toid,amount)=>{
 
-    let creator_portfolio_id = await creatordb.findOne({userid:toid}).exec()
+    let creator_page_id = await creatordb.findOne({userid:toid}).exec()
 
-    if(creator_portfolio_id){
+    if(creator_page_id){
         let users = await requestdb.find({userid:userid}).exec()
 
         let user = users.find(value=>{
-            return String(value.creator_portfolio_id) === String(creator_portfolio_id._id ) && String(value.type) === "Private show"
+            return String(value.creator_page_id) === String(creator_page_id._id ) && String(value.type) === "Private show"
         })
 
         if(!user) {
@@ -25,12 +25,12 @@ const pay = async(userid,toid,amount)=>{
         
 
           // getting user of that creator for adding the payment to it's account
-          let creatoruser = await userdb.findOne({_id:creator_portfolio_id.userid}).exec()
+          let creatoruser = await userdb.findOne({_id:creator_page_id.userid}).exec()
           let creatorwitdraw = parseFloat( creatoruser.withdrawbalance);
           
  
           let creatorpaymenthistory = {
-             userid:creator_portfolio_id.userid,
+             userid:creator_page_id.userid,
              details:`private call payment from ${user_paying.firstname} ${user_paying.lastname} `,
              spent: `${0}`,
              income: `${amount}`,

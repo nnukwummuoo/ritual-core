@@ -62,12 +62,12 @@ async function testPortfolioDeletion() {
 
     console.log(`\n📋 Active requests: ${activeRequests.length}`);
     activeRequests.forEach(req => {
-      console.log(`  - Request ${req._id}: user=${req.userid}, creator=${req.creator_portfolio_id}, price=${req.price}, status=${req.status}`);
+      console.log(`  - Request ${req._id}: user=${req.userid}, creator=${req.creator_page_id}, price=${req.price}, status=${req.status}`);
     });
 
     // Test the refund function with a real page ID if there are active requests
     if (activeRequests.length > 0) {
-      const testPortfolioId = activeRequests[0].creator_portfolio_id;
+      const testPortfolioId = activeRequests[0].creator_page_id;
       console.log(`\n🧪 Testing refund function with page: ${testPortfolioId}`);
       
       try {

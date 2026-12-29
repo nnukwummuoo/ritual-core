@@ -21,12 +21,12 @@ const getAllCreators = async (req, res) => {
         .json({ ok: false, message: "No creators found", host: [] });
     }
 
-    // Batch-fetch first_portfolio_created_at for every creator's owning user
+    // Batch-fetch first_page_created_at for every creator's owning user
     // in one query, so the "New" badge stays a single flat DB lookup even
     // on this public endpoint.
     const userIds = [...new Set(allCreators.map((c) => c.userid).filter(Boolean))];
-    const owners = await userdb.find({ _id: { $in: userIds } }, "first_portfolio_created_at").exec();
-    const firstPortfolioMap = new Map(owners.map((u) => [String(u._id), u.first_portfolio_created_at]));
+    const owners = await userdb.find({ _id: { $in: userIds } }, "first_page_created_at").exec();
+    const firstPortfolioMap = new Map(owners.map((u) => [String(u._id), u.first_page_created_at]));
 
     const host = allCreators.map((creator) => {
       const photolink = creator.creatorfiles.map((creatorfile) => creatorfile.creatorfilelink);

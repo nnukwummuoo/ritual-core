@@ -28,13 +28,13 @@ const getUserStatistics = async (req, res) => {
 
         // Get exclusive content count (if creator)
         let exclusiveCount = 0;
-        if (user.creator_portfolio) {
+        if (user.creator_page) {
             exclusiveCount = await exclusivedb.countDocuments({ userid: userId }).exec();
         }
 
         // Get creator info (if creator)
         let creatorInfo = null;
-        if (user.creator_portfolio) {
+        if (user.creator_page) {
             creatorInfo = await creators.findOne({ userid: userId }).exec();
         }
 
@@ -65,7 +65,7 @@ const getUserStatistics = async (req, res) => {
                 country: user.country,
                 active: user.active,
                 creator_verified: user.creator_verified,
-                creator_portfolio: user.creator_portfolio,
+                creator_page: user.creator_page,
                 isVip: user.isVip,
                 createdAt: user.createdAt,
                 updatedAt: user.updatedAt

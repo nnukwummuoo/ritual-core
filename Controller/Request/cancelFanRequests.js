@@ -35,7 +35,7 @@ const cancelFanRequest = async (req, res) => {
 
     // Always use the real owner ids from the request, never from the body
     const userid = String(request.userid);
-    const creator_portfolio_id = request.creator_portfolio_id;
+    const creator_page_id = request.creator_page_id;
 
     if (["cancelled", "completed", "expired"].includes(request.status)) {
       return res.status(400).json({
@@ -88,14 +88,14 @@ const cancelFanRequest = async (req, res) => {
         requestId: id,
         status: 'cancelled',
         userid: userid,
-        creator_portfolio_id: creator_portfolio_id,
+        creator_page_id: creator_page_id,
         message: '🚫 Fan request was cancelled'
       });
 
       // Notify creator
-      let creatoruser = await creatordb.findOne({ _id: creator_portfolio_id }).exec();
+      let creatoruser = await creatordb.findOne({ _id: creator_page_id }).exec();
       if (!creatoruser) {
-        creatoruser = await creatordb.findOne({ userid: creator_portfolio_id }).exec();
+        creatoruser = await creatordb.findOne({ userid: creator_page_id }).exec();
       }
 
       if (creatoruser?.userid) {

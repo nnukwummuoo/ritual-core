@@ -56,14 +56,14 @@ async function analyzePendingBalances() {
           console.log(`     ${index + 1}. ID: ${req._id}`);
           console.log(`        Status: ${req.status}`);
           console.log(`        Price: ${req.price}`);
-          console.log(`        Creator: ${req.creator_portfolio_id}`);
+          console.log(`        Creator: ${req.creator_page_id}`);
           console.log(`        Type: ${req.type}`);
           console.log(`        Date: ${req.date}`);
           console.log(`        Time: ${req.time}`);
         });
         
         // Check if creator still exists
-        const uniqueCreators = [...new Set(userRequests.map(req => req.creator_portfolio_id))];
+        const uniqueCreators = [...new Set(userRequests.map(req => req.creator_page_id))];
         for (const creatorId of uniqueCreators) {
           const creatorExists = await creatordb.findOne({ _id: creatorId }).exec();
           console.log(`   Creator ${creatorId}: ${creatorExists ? '✅ EXISTS' : '❌ DELETED'}`);

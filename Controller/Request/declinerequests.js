@@ -9,18 +9,18 @@ const historydb = require("../../Creators/mainbalance");
 // Socket.io integration
 const { emitFanRequestStatusUpdate } = require('../../utils/socket');
 const createLike = async (req, res) => {
-  const creator_portfolio_id = req.body.creator_portfolio_id;
+  const creator_page_id = req.body.creator_page_id;
   const userid = req.body.userid;
   const date = req.body.date;
   const time = req.body.time;
 
-  if (!creator_portfolio_id) {
+  if (!creator_page_id) {
     return res.status(400).json({ ok: false, message: "user Id invalid!!" });
   }
   // console.log('untop init db')
 
   try {
-    const users = await requestdb.find({ creator_portfolio_id: creator_portfolio_id }).exec();
+    const users = await requestdb.find({ creator_page_id: creator_page_id }).exec();
 
     let user = users.find((value) => {
       return (
@@ -54,7 +54,7 @@ const createLike = async (req, res) => {
       requestId: status._id,
       status: 'declined',
       userid: status.userid,
-      creator_portfolio_id: status.creator_portfolio_id,
+      creator_page_id: status.creator_page_id,
       message: `❌ ${hostType} request was declined`
     });
 

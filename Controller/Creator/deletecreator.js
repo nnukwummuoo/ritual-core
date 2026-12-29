@@ -47,10 +47,10 @@ const createCreator = async (req, res) => {
       return res.status(403).json({ ok: false, message: "You can't delete this page" });
     }
 
-    const user = (await userdb.findOne({ _id: currentuser.userid }).exec() || await userdb.findOne({ creator_portfolio_id: hostid }).exec());
-    user.creator_portfolio = false
-    user.creator_portfolio_id = "";
-    user.creator_portfolio_id = "";
+    const user = (await userdb.findOne({ _id: currentuser.userid }).exec() || await userdb.findOne({ creator_page_id: hostid }).exec());
+    user.creator_page = false
+    user.creator_page_id = "";
+    user.creator_page_id = "";
     await user.save()
 
     //await data.databar.deleteDocument(data.dataid,data.creatorCol,currentuser.$id)

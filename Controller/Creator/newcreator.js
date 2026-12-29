@@ -74,7 +74,7 @@ if (!userid) {
   }
 
   // Check if user already has a page
-  if (currentuser.creator_portfolio === true) {
+  if (currentuser.creator_page === true) {
     return res.status(400).json({
       ok: false,
       message: "Page already exists",
@@ -164,13 +164,13 @@ if (!userid) {
     const newCreator = await creators.create(creator);
 
     const userUpdate = {
-      creator_portfolio: true,
-      creator_portfolio_id: newCreator._id,
+      creator_page: true,
+      creator_page_id: newCreator._id,
     };
     // Set ONLY the very first time this account ever creates a page.
     // Never overwritten afterward — survives delete + recreate permanently.
-    if (!currentuser.first_portfolio_created_at) {
-      userUpdate.first_portfolio_created_at = new Date();
+    if (!currentuser.first_page_created_at) {
+      userUpdate.first_page_created_at = new Date();
     }
 
     await currentuser.updateOne(userUpdate).exec();

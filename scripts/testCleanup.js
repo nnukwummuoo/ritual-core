@@ -40,7 +40,7 @@ async function createTestData() {
     // Create a test request
     const testRequest = await requestdb.create({
       userid: testUser._id.toString(),
-      creator_portfolio_id: testCreator._id.toString(),
+      creator_page_id: testCreator._id.toString(),
       type: "Fan meet",
       place: "Test Location",
       time: "10:00",

@@ -57,12 +57,12 @@ async function debugRefundSystem() {
       let orphanedCount = 0;
       for (const request of allPendingRequests) {
         const creatorExists = await creatordb.findOne({
-          _id: request.creator_portfolio_id
+          _id: request.creator_page_id
         }).exec();
 
         if (!creatorExists) {
           orphanedCount++;
-          console.log(`❌ Orphaned request found: ${request._id} for page ${request.creator_portfolio_id}`);
+          console.log(`❌ Orphaned request found: ${request._id} for page ${request.creator_page_id}`);
         }
       }
       

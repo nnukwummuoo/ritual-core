@@ -18,8 +18,8 @@ Previously, when a creator deleted their page, users who had pending fan meet re
 
 **Main Functions:**
 - `cleanupOrphanedPendingBalances()` - Scans all pending requests and refunds users if page is deleted
-- `validatePortfolioExists(creatorPortfolioId)` - Checks if a page exists
-- `processPortfolioDeletionRefund(creatorPortfolioId)` - Processes refunds when a specific page is deleted
+- `validatePortfolioExists(creatorPageId)` - Checks if a page exists
+- `processPortfolioDeletionRefund(creatorPageId)` - Processes refunds when a specific page is deleted
 - `getPendingBalanceStats()` - Returns statistics about pending balances
 
 **Key Features:**

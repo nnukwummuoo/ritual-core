@@ -9,11 +9,11 @@ const { emitFanRequestStatusUpdate } = require('../../utils/socket');
 const declineFanRequest = async (req, res) => {
   const {
     requestId,
-    creator_portfolio_id,
+    creator_page_id,
     userid
   } = req.body;
 
-  if (!requestId || !creator_portfolio_id || !userid) {
+  if (!requestId || !creator_page_id || !userid) {
     return res.status(400).json({
       ok: false,
       message: "Missing required parameters"
@@ -23,7 +23,7 @@ const declineFanRequest = async (req, res) => {
   try {
     const existingRequest = await requestdb.findOne({ 
       _id: requestId,
-      creator_portfolio_id: creator_portfolio_id,
+      creator_page_id: creator_page_id,
       userid: userid
     }).exec();
 
@@ -85,7 +85,7 @@ const declineFanRequest = async (req, res) => {
       requestId: existingRequest._id,
       status: 'declined',
       userid: userid,
-      creator_portfolio_id: creator_portfolio_id,
+      creator_page_id: creator_page_id,
       message: `❌ ${hostType} request was declined`
     });
 
@@ -98,11 +98,11 @@ const declineFanRequest = async (req, res) => {
       seen: false
     });
 
-    await sendEmail(creator_portfolio_id, `You declined a ${hostType.toLowerCase()} request`);
-    await pushmessage(creator_portfolio_id, `You declined a ${hostType.toLowerCase()} request`, "/icons/m-logo.png");
+    await sendEmail(creator_page_id, `You declined a ${hostType.toLowerCase()} request`);
+    await pushmessage(creator_page_id, `You declined a ${hostType.toLowerCase()} request`, "/icons/m-logo.png");
 
     await admindb.create({
-      userid: creator_portfolio_id,
+      userid: creator_page_id,
       message: `You declined a ${hostType.toLowerCase()} request`,
       seen: false
     });

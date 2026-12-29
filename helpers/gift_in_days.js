@@ -1,9 +1,9 @@
 let giftdb = require("../Creators/gift")
 
-  let gift_history = async (creator_portfolio_id)=>{
+  let gift_history = async (creator_page_id)=>{
 
 
-    let gift = await giftdb.find({creator_portfolio_id : creator_portfolio_id}).exec() 
+    let gift = await giftdb.find({creator_page_id : creator_page_id}).exec() 
 
     let first1 = Date.now()
 

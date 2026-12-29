@@ -2,11 +2,11 @@ const crushdb = require("../../Creators/crushdb")
 
 const createCreator = async (req,res)=>{
 
-    const creator_portfolio_id = req.body.creator_portfolio_id;
+    const creator_page_id = req.body.creator_page_id;
     const userid = req.body.userid;
    
    
-    if(!creator_portfolio_id && !userid){
+    if(!creator_page_id && !userid){
         return res.status(400).json({"ok":false,'message': 'user Id Or Creator Id invalid!!'})
     }
      
@@ -23,7 +23,7 @@ const createCreator = async (req,res)=>{
 
            // Check if this specific user has this creator in their crush list
            let currentuser = await crushdb.findOne({
-             creator_portfolio_id: creator_portfolio_id,
+             creator_page_id: creator_page_id,
              userid: userid
            }).exec()
 

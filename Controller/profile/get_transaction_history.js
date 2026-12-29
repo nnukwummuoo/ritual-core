@@ -12,7 +12,7 @@ const getTransactionHistory = async (req, res) => {
     // First, find the creator ID for this user
     const creatordb = require("../../Creators/creators");
     const creatorRecord = await creatordb.findOne({ userid: userid }).exec();
-    const creator_portfolio_id = creatorRecord ? creatorRecord._id : null;
+    const creator_page_id = creatorRecord ? creatorRecord._id : null;
 
     // Get all transaction history for this user (both as user and as creator)
     let allTransactions = await historydb.find({ userid: userid })
@@ -27,8 +27,8 @@ const getTransactionHistory = async (req, res) => {
 
     // If user is a creator, also get transactions for their creator ID
     let creatorTransactions = [];
-    if (creator_portfolio_id) {
-      creatorTransactions = await historydb.find({ userid: creator_portfolio_id })
+    if (creator_page_id) {
+      creatorTransactions = await historydb.find({ userid: creator_page_id })
         .sort({ date: -1 })
         .exec();
     }

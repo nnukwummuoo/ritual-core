@@ -6,9 +6,9 @@ const { resolveCreatorUserId } = require("../../utiils/requestActor");
 
 const createLike = async (req,res)=>{
 
-    const creator_portfolio_id = req.body.creator_portfolio_id
+    const creator_page_id = req.body.creator_page_id
 
-    if( !creator_portfolio_id){
+    if( !creator_page_id){
         return res.status(400).json({"ok":false,'message': 'please provide user and creator ID!!'})
     }
    
@@ -18,9 +18,9 @@ const createLike = async (req,res)=>{
          }
        
          // Fetch 5-star ratings from request cards for this creator
-         const creatorUserId = String(await resolveCreatorUserId(creator_portfolio_id))
+         const creatorUserId = String(await resolveCreatorUserId(creator_page_id))
          let ratings = await reviewdb.find({
-             $or: [{creatorId: creator_portfolio_id}, {creatorUserId: creatorUserId, ratingType: 'fan-to-creator'}]
+             $or: [{creatorId: creator_page_id}, {creatorUserId: creatorUserId, ratingType: 'fan-to-creator'}]
          }).sort({createdAt: -1}).exec()
          
          if(!ratings[0]){

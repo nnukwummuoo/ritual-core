@@ -93,8 +93,8 @@ const readProfile = async (req, res) => {
     dues.userId = userid; // ensure string id for frontend
     dues.exclusive = exclusive;
     dues.creator = Creator_portfolio;
-    // Also set creator_portfolio field (use value from userdb which is updated when page is created/deleted)
-    dues.creator_portfolio = du.creator_portfolio || false;
+    // Also set creator_page field (use value from userdb which is updated when page is created/deleted)
+    dues.creator_page = du.creator_page || false;
     dues.emailnot = emailnot;
     dues.pushnot = pushnot;
     dues.hosttype = "Fan meet"; // Default host type
@@ -105,16 +105,16 @@ const readProfile = async (req, res) => {
         // Use the first creator image
         dues.creatorphotolink = creatorava.creatorfiles[0].creatorfilelink;
       }
-      dues.creator_portfolio_id = creatorava._id
+      dues.creator_page_id = creatorava._id
       // dues.creatorphotolink = images[0]
       dues.creatorname = creatorava.name
       dues.hosttype = creatorava.hosttype || "" // Include host type from creator data
-      // Ensure creator_portfolio is true if creator exists
-      dues.creator_portfolio = true;
+      // Ensure creator_page is true if creator exists
+      dues.creator_page = true;
     } else {
-      // If no creator page exists, ensure creator_portfolio_id is empty string
-      dues.creator_portfolio_id = du.creator_portfolio_id || "";
-      dues.creator_portfolio = false;
+      // If no creator page exists, ensure creator_page_id is empty string
+      dues.creator_page_id = du.creator_page_id || "";
+      dues.creator_page = false;
     }
 
 

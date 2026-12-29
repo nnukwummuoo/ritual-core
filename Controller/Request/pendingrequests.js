@@ -34,16 +34,16 @@ const createLike = async (req, res) => {
     let listinfos = [];
 
     for (let i = 0; i < user.length; i++) {
-      const creator_portfolio_id = await creatordb.findOne({ _id: user[i].creator_portfolio_id }).exec();
-      let image = creator_portfolio_id?.creatorfiles[0]?.creatorfilelink || "";
-      if (creator_portfolio_id)
+      const creator_page_id = await creatordb.findOne({ _id: user[i].creator_page_id }).exec();
+      let image = creator_page_id?.creatorfiles[0]?.creatorfilelink || "";
+      if (creator_page_id)
         listinfos.push({
-          name: creator_portfolio_id?.name,
+          name: creator_page_id?.name,
           type: user[i].type,
           date: user[i].date,
           time: user[i].time,
           photolink: image,
-          creator_portfolio_id: creator_portfolio_id._id,
+          creator_page_id: creator_page_id._id,
           id: user[i]._id,
         });
     }

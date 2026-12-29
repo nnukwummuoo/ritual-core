@@ -25,7 +25,7 @@ const createCreator = async (req, res) => {
       // console.log("got the follower")
       for (let i = 0; i < followers.length; i++) {
         let canmessage = false;
-        let creator_portfolio_id = "";
+        let creator_page_id = "";
         let photolink = "";
         let username = await userdb.findOne({ _id: followers[i] }).exec();
         let creator = await creatordb.findOne({ userid: followers[i] }).exec();
@@ -36,7 +36,7 @@ const createCreator = async (req, res) => {
             .exec();
           if (creator) {
             canmessage = true;
-            creator_portfolio_id = creator._id;
+            creator_page_id = creator._id;
           }
 
           if (photo) {
@@ -52,7 +52,7 @@ const createCreator = async (req, res) => {
             name: `${username.firstname} ${username.lastname}`,
             image: photolink,
             canmessage: canmessage,
-            creator_portfolio_id: creator_portfolio_id,
+            creator_page_id: creator_page_id,
             id: username._id,
             username: username.username || "",
             following: false,
@@ -76,7 +76,7 @@ const createCreator = async (req, res) => {
 
       for (let i = 0; i < followings.length; i++) {
         let canmessage = false;
-        let creator_portfolio_id = "";
+        let creator_page_id = "";
         let photolink = "";
         let username = await userdb.findOne({ _id: followings[i] }).exec();
         let creator = await creatordb.findOne({ userid: followings[i] }).exec();
@@ -90,7 +90,7 @@ const createCreator = async (req, res) => {
           if (creator) {
             // console.log("inside she is creator")
             canmessage = true;
-            creator_portfolio_id = creator._id;
+            creator_page_id = creator._id;
           }
 
           if (photo) {
@@ -107,7 +107,7 @@ const createCreator = async (req, res) => {
             name: `${username.firstname} ${username.lastname}`,
             image: photolink,
             canmessage: canmessage,
-            creator_portfolio_id: creator_portfolio_id,
+            creator_page_id: creator_page_id,
             id: username._id,
             username: username.username || "",
             following: true,

@@ -28,12 +28,12 @@ const createLike = async (req, res) => {
 
     // The booking fan is always the logged-in user, never whatever the body claims
     const userid = String(req.userId || "");
-    let creator_portfolio_id = req.body.creator_portfolio_id;
+    let creator_page_id = req.body.creator_page_id;
     const time = req.body.time
     const place = req.body.place
     const date = req.body.date
 
-    if (!userid || !creator_portfolio_id) {
+    if (!userid || !creator_page_id) {
         return res.status(400).json({ "ok": false, 'message': 'user Id invalid!!' })
     }
 
@@ -57,7 +57,7 @@ if (user.banned === true) {
             })
         }
 
-        let creatoremail = await creatordb.findOne({ _id: creator_portfolio_id }).exec()
+        let creatoremail = await creatordb.findOne({ _id: creator_page_id }).exec()
 
         if (!creatoremail) {
             return res.status(404).json({ "ok": false, 'message': 'Creator not found' })
@@ -164,7 +164,7 @@ if (user.banned === true) {
 
         let requests = {
             userid,
-            creator_portfolio_id,
+            creator_page_id,
             type,
             place: finalPlace,
             creatorPlace,
@@ -181,7 +181,7 @@ if (user.banned === true) {
         const request = await requestdb.create(requests)
 
         // Get user details for notification (user already fetched above)
-        const creator = await creatordb.findOne({ _id: creator_portfolio_id }).exec()
+        const creator = await creatordb.findOne({ _id: creator_page_id }).exec()
 
         // Create database notification for creator
         if (user && creator) {

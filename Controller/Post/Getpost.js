@@ -122,8 +122,8 @@ const readPost = async (req, res) => {
             age: 1,
             followers: 1,
             following: 1,
-            creator_portfolio: 1,
-            creator_portfolio_id: 1,
+            creator_page: 1,
+            creator_page_id: 1,
             creator_verified: 1,
             fan_verified: 1,
             photolink: 1,
@@ -161,9 +161,9 @@ const readPost = async (req, res) => {
     const postsWithFilteredComments = await Promise.all(
       filteredPosts.map(async (post) => {
         // Fetch creator hosttype if user has a creator page
-        if (post.user?.creator_portfolio && post.user?.creator_portfolio_id) {
+        if (post.user?.creator_page && post.user?.creator_page_id) {
           try {
-            const creator = await creatorDB.findById(post.user.creator_portfolio_id).exec();
+            const creator = await creatorDB.findById(post.user.creator_page_id).exec();
             if (creator) {
               post.user.hosttype = creator.hosttype;
             }

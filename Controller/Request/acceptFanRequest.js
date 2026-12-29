@@ -10,11 +10,11 @@ const { emitFanRequestStatusUpdate } = require('../../utils/socket');
 const acceptFanRequest = async (req, res) => {
   const {
     requestId,
-    creator_portfolio_id,
+    creator_page_id,
     userid
   } = req.body;
 
-  if (!requestId || !creator_portfolio_id || !userid) {
+  if (!requestId || !creator_page_id || !userid) {
     return res.status(400).json({
       ok: false,
       message: "Missing required parameters"
@@ -24,7 +24,7 @@ const acceptFanRequest = async (req, res) => {
   try {
     const existingRequest = await requestdb.findOne({
       _id: requestId,
-      creator_portfolio_id: creator_portfolio_id,
+      creator_page_id: creator_page_id,
       userid: userid
     }).exec();
 
@@ -96,7 +96,7 @@ const acceptFanRequest = async (req, res) => {
       requestId: existingRequest._id,
       status: 'accepted',
       userid: userid,
-      creator_portfolio_id: creator_portfolio_id,
+      creator_page_id: creator_page_id,
       message: `🎉 ${hostType} request has been accepted!`
     });
 

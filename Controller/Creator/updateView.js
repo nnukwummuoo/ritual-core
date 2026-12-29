@@ -4,15 +4,15 @@ const admindb = require("../../Creators/admindb");
 const { pushmessage } = require("../../utiils/sendPushnot");
 
 const updateView = async (req, res) => {
-  const { creator_portfolio_id, userId, username } = req.body;
+  const { creator_page_id, userId, username } = req.body;
 
   try {
     let currentCreator = null;
 
     // 1. FIND CREATOR BY ID OR USERNAME
-    if (creator_portfolio_id) {
+    if (creator_page_id) {
       // fetch directly by creator id
-      currentCreator = await creators.findById(creator_portfolio_id).exec();
+      currentCreator = await creators.findById(creator_page_id).exec();
     } 
     else if (username) {
       const cleanUsername = String(username)

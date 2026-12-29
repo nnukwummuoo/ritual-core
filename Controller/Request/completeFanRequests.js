@@ -13,10 +13,10 @@ const completeFanRequest = async (req, res) => {
   const {
     requestId,
     userid,
-    creator_portfolio_id
+    creator_page_id
   } = req.body;
 
-  if (!requestId || !userid || !creator_portfolio_id) {
+  if (!requestId || !userid || !creator_page_id) {
     return res.status(400).json({
       ok: false,
       message: "Missing required parameters"
@@ -28,7 +28,7 @@ const completeFanRequest = async (req, res) => {
     const request = await requestdb.findOne({ 
       _id: requestId,
       userid: userid,
-      creator_portfolio_id: creator_portfolio_id,
+      creator_page_id: creator_page_id,
       status: "accepted"
     }).exec();
 
@@ -55,18 +55,18 @@ const completeFanRequest = async (req, res) => {
 
     // 3. Find user and creator
     const user = await userdb.findOne({ _id: userid }).exec();
-    let creator = await userdb.findOne({ _id: creator_portfolio_id }).exec();
+    let creator = await userdb.findOne({ _id: creator_page_id }).exec();
     
     if (!creator) {
-      const creatorRecord = await creatordb.findOne({ _id: creator_portfolio_id }).exec();
+      const creatorRecord = await creatordb.findOne({ _id: creator_page_id }).exec();
       if (creatorRecord) {
         creator = await userdb.findOne({ _id: creatorRecord.userid }).exec();
       }
     }
 
-    let creatorProfile = await creatordb.findOne({ userid: creator_portfolio_id }).exec();
+    let creatorProfile = await creatordb.findOne({ userid: creator_page_id }).exec();
     if (!creatorProfile) {
-      creatorProfile = await creatordb.findOne({ _id: creator_portfolio_id }).exec();
+      creatorProfile = await creatordb.findOne({ _id: creator_page_id }).exec();
     }
     const hostType = request.type || creatorProfile?.hosttype || "Fan request";
 
@@ -133,7 +133,7 @@ const completeFanRequest = async (req, res) => {
       requestId: request._id,
       status: 'completed',
       userid: userid,
-      creator_portfolio_id: creator_portfolio_id,
+      creator_page_id: creator_page_id,
       message: `✅ ${hostType} has been completed!`
     });
 

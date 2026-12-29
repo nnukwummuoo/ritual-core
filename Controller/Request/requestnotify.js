@@ -16,11 +16,11 @@ const createLike = async (req, res) => {
 
   //let data = await connectdatabase()
 
-  let creator_portfolio = await creatordb.findOne({ userid: userid }).exec();
+  let creator_page = await creatordb.findOne({ userid: userid }).exec();
   let users = [];
-  if (creator_portfolio) {
+  if (creator_page) {
     console.log("this is creator");
-    users = await requestdb.find({ creator_portfolio_id: creator_portfolio._id }).exec();
+    users = await requestdb.find({ creator_page_id: creator_page._id }).exec();
     console.log("this is creator not " + users.length);
   }
 
@@ -72,7 +72,7 @@ const createLike = async (req, res) => {
       photolink: clientphoto?.photoLink || "",
       clientid: client._id,
       place: user[i].place,
-      creator_portfolio_id: user[i].creator_portfolio_id,
+      creator_page_id: user[i].creator_page_id,
       status: user[i].status,
       ismessage: false,
       notification: false,

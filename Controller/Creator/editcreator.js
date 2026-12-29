@@ -47,7 +47,7 @@ if (typeof tours === "string") {
   }
   let name = data.name; // Add name field
   let userId = data.userId; // Add userId field
-  let creator_portfolio_id = data.creator_portfolio_id; // Add creator_portfolio_id field
+  let creator_page_id = data.creator_page_id; // Add creator_page_id field
 
   // Handle array fields properly (FormData sends arrays as multiple fields with same name)
 

@@ -90,10 +90,10 @@ const purchaseExclusivePost = async (req, res) => {
     };
     await historydb.create(buyerHistory);
 
-    // Create transaction history for creator - use post.userid (like completeFanRequests uses creator_portfolio_id)
+    // Create transaction history for creator - use post.userid (like completeFanRequests uses creator_page_id)
     if (creator) {
       const creatorHistory = {
-        userid: post.userid, // Use post.userid for transaction history (like completeFanRequests uses creator_portfolio_id)
+        userid: post.userid, // Use post.userid for transaction history (like completeFanRequests uses creator_page_id)
         details: `Received ${postPrice} Golds from exclusive content sale`,
         spent: "0",
         income: `${postPrice}`,

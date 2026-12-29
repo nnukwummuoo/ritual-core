@@ -13,13 +13,13 @@ const postexclusive = async (req, res) => {
   let pricebalance = req.body.pricebalance;
   let exclusivename = req.body.exclusivename;
   let exclusivelink = req.body.exclusivelink;
-  let creator_portfolio_id = req.body.creator_portfolio_id;
+  let creator_page_id = req.body.creator_page_id;
 
   console.log("userid " + userid);
   console.log("exclusiveid " + exclusiveid);
   console.log("price " + price);
   console.log("pricebalance " + pricebalance);
-  console.log(creator_portfolio_id);
+  console.log(creator_page_id);
 
   if (!userid || !exclusiveid || !price) {
     console.log("failed to buy");
@@ -71,8 +71,8 @@ const postexclusive = async (req, res) => {
       // Get the actual creator user ID from content_price
       const creatorUserId = content_price.userid;
       
-      // Find creator profile - try by _id first (if creator_portfolio_id is the profile ID), then by userid
-      let creator = await creatordb.findOne({ _id: creator_portfolio_id }).exec();
+      // Find creator profile - try by _id first (if creator_page_id is the profile ID), then by userid
+      let creator = await creatordb.findOne({ _id: creator_page_id }).exec();
       if (!creator) {
         creator = await creatordb.findOne({ userid: creatorUserId }).exec();
       }

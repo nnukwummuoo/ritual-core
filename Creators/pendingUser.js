@@ -86,12 +86,12 @@ const pendingUser = new Scheme(
       type: String,
       required: false,
     },
-    creator_portfolio: {
+    creator_page: {
       type: Boolean,
       required: false,
       default: false,
     },
-    creator_portfolio_id: {
+    creator_page_id: {
       type: String,
       required: false,
       default: "",

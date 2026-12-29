@@ -12,7 +12,7 @@
     { "key": "userid", "value": "" },
     { "key": "purchasedContentId", "value": "" },
     { "key": "exclusiveContentId", "value": "" },
-    { "key": "creator_portfolio_id", "value": "" },
+    { "key": "creator_page_id", "value": "" },
     { "key": "peerid", "value": "" }
   ],
   "item": [
@@ -147,7 +147,7 @@
             "method": "POST",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "url": { "raw": "{{baseUrl}}/statistics", "host": ["{{baseUrl}}"], "path": ["statistics"] },
-            "body": { "mode": "raw", "raw": "{\n  \"userid\": \"<user-id>\",\n  \"creator_portfolio_id\": \"<creator-id>\"\n}" }
+            "body": { "mode": "raw", "raw": "{\n  \"userid\": \"<user-id>\",\n  \"creator_page_id\": \"<creator-id>\"\n}" }
           }
         },
         {
@@ -267,7 +267,7 @@
             "method": "PUT",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "url": { "raw": "{{baseUrl}}/getcurrentchat", "host": ["{{baseUrl}}"], "path": ["getcurrentchat"] },
-            "body": { "mode": "raw", "raw": "{\n  \"creator_portfolio_id\": \"{{peerid}}\",\n  \"clientid\": \"{{userid}}\"\n}" }
+            "body": { "mode": "raw", "raw": "{\n  \"creator_page_id\": \"{{peerid}}\",\n  \"clientid\": \"{{userid}}\"\n}" }
           }
         },
         {
@@ -297,7 +297,7 @@
             "method": "PUT",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "url": { "raw": "{{baseUrl}}/giftcreator", "host": ["{{baseUrl}}"], "path": ["giftcreator"] },
-            "body": { "mode": "raw", "raw": "{\n  \"creator_portfolio_id\": \"<creator-id>\",\n  \"userid\": \"<sender-id>\",\n  \"amount\": 10\n}" }
+            "body": { "mode": "raw", "raw": "{\n  \"creator_page_id\": \"<creator-id>\",\n  \"userid\": \"<sender-id>\",\n  \"amount\": 10\n}" }
           }
         }
       ]
@@ -351,7 +351,7 @@
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "data", "type": "text", "value": "{\n  \"userid\": \"{{userid}}\",\n  \"creator_portfolio_id\": \"{{creator_portfolio_id}}\",\n  \"name\": \"Updated Name\",\n  \"price\": \"120\"\n}" },
+                { "key": "data", "type": "text", "value": "{\n  \"userid\": \"{{userid}}\",\n  \"creator_page_id\": \"{{creator_page_id}}\",\n  \"name\": \"Updated Name\",\n  \"price\": \"120\"\n}" },
                 { "key": "token", "type": "text", "value": "{{token}}" },
                 { "key": "image1", "type": "file", "src": [] },
                 { "key": "image2", "type": "file", "src": [] }
@@ -386,7 +386,7 @@
             "method": "POST",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "url": { "raw": "{{baseUrl}}/deletecreator", "host": ["{{baseUrl}}"], "path": ["deletecreator"] },
-            "body": { "mode": "raw", "raw": "{\n  \"hostid\": \"{{creator_portfolio_id}}\"\n}" }
+            "body": { "mode": "raw", "raw": "{\n  \"hostid\": \"{{creator_page_id}}\"\n}" }
           }
         }
       ]
@@ -401,7 +401,7 @@
             "method": "POST",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "url": { "raw": "{{baseUrl}}/follow", "host": ["{{baseUrl}}"], "path": ["follow"] },
-            "body": { "mode": "raw", "raw": "{\n  \"userid\": \"<user-id>\",\n  \"creator_portfolio_id\": \"<creator-id>\"\n}" }
+            "body": { "mode": "raw", "raw": "{\n  \"userid\": \"<user-id>\",\n  \"creator_page_id\": \"<creator-id>\"\n}" }
           }
         },
         {
@@ -512,7 +512,7 @@
             "method": "POST",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "url": { "raw": "{{baseUrl}}/deletecrush", "host": ["{{baseUrl}}"], "path": ["deletecrush"] },
-            "body": { "mode": "raw", "raw": "{\n  \"userid\": \"{{userid}}\",\n  \"token\": \"{{token}}\",\n  \"creator_portfolio_id\": \"{{creator_portfolio_id}}\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"userid\": \"{{userid}}\",\n  \"token\": \"{{token}}\",\n  \"creator_page_id\": \"{{creator_page_id}}\"\n}" },
             "description": "Matches remove_Crush in creatorSlice.js"
           }
         }
@@ -536,7 +536,7 @@
             "method": "POST",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "url": { "raw": "{{baseUrl}}/verifycreator", "host": ["{{baseUrl}}"], "path": ["verifycreator"] },
-            "body": { "mode": "raw", "raw": "{\n  \"creator_portfolio_id\": \"{{creator_portfolio_id}}\"\n}" }
+            "body": { "mode": "raw", "raw": "{\n  \"creator_page_id\": \"{{creator_page_id}}\"\n}" }
           }
         },
         {
@@ -545,7 +545,7 @@
             "method": "POST",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "url": { "raw": "{{baseUrl}}/rejectcreator", "host": ["{{baseUrl}}"], "path": ["rejectcreator"] },
-            "body": { "mode": "raw", "raw": "{\n  \"creator_portfolio_id\": \"{{creator_portfolio_id}}\",\n  \"reason\": \"<reason>\"\n}" }
+            "body": { "mode": "raw", "raw": "{\n  \"creator_page_id\": \"{{creator_page_id}}\",\n  \"reason\": \"<reason>\"\n}" }
           }
         },
         {

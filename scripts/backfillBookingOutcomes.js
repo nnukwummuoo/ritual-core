@@ -38,7 +38,7 @@ const run = async () => {
     }
     if (!outcome) { skipped++; continue; }
 
-    const creatorUserId = await resolveCreatorUserId(r.creator_portfolio_id);
+    const creatorUserId = await resolveCreatorUserId(r.creator_page_id);
     if (!creatorUserId) { skipped++; continue; }
 
     await outcomedb.updateOne(

@@ -127,7 +127,7 @@ const markertdata = new Scheme(
       type: String,
       required: false,
     },
-    creator_portfolio: {
+    creator_page: {
       type: Boolean,
       required: false,
       default: false,
@@ -142,7 +142,7 @@ const markertdata = new Scheme(
   required: false,
   default: false,
 },
-first_portfolio_created_at: {
+first_page_created_at: {
   type: Date,
   required: false,
   default: null,
@@ -153,7 +153,7 @@ fan_application_status: {
   default: "none",
 },
     // Creator_Application: { type: Boolean, required: false, default: false },
-    creator_portfolio_id: {
+    creator_page_id: {
       type: String,
       required: false,
       default: "",

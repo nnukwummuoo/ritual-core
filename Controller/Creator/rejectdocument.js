@@ -23,7 +23,7 @@ const rejectdocument = async (req, res) => {
    // 3. Reset user's model info
     const user = await userdb.findById(userid).exec();
     if (user) {
-      user.creator_portfolio_id = "";
+      user.creator_page_id = "";
       user.isCreator = false;
       user.Creator_Application_status = "rejected";
       await user.save();

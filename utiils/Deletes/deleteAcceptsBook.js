@@ -26,7 +26,7 @@ let allrequests = allrequestss.filter(value=>{
 
     if(diffDays >= 30){
         allUserID.push({
-            creator_portfolio_id:value.creator_portfolio_id,
+            creator_page_id:value.creator_page_id,
             userid:value.userid,
             id:value._id
         })
@@ -36,7 +36,7 @@ let allrequests = allrequestss.filter(value=>{
  for(let i = 0; i < allUserID.length; i++){
     let price = 0
     let userBalance = 0;
-    let creatorprice = await creatorDB.findOne({_id:allUserID[i].creator_portfolio_id}).exec()
+    let creatorprice = await creatorDB.findOne({_id:allUserID[i].creator_page_id}).exec()
     let user = await userDB.findOne({_id:allUserID[i].userid}).exec()
 
     if(creatorprice){

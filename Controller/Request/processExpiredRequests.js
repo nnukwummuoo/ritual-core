@@ -52,7 +52,7 @@ const notifyBoth = async (request, hostType, wasRefunded) => {
   await sendEmail(request.userid, userMsg);
   await pushActivityNotification(request.userid, userMsg, "request_expired");
 
-  const creatorRecord = await creatordb.findOne({ _id: request.creator_portfolio_id }).exec();
+  const creatorRecord = await creatordb.findOne({ _id: request.creator_page_id }).exec();
   if (creatorRecord?.userid) {
     await sendEmail(creatorRecord.userid, `A ${hostType.toLowerCase()} request has expired`);
     await pushActivityNotification(creatorRecord.userid, `A ${hostType.toLowerCase()} request has expired`, "request_expired");
