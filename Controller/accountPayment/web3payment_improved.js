@@ -572,7 +572,7 @@ initializeWeb3();
 const verifyTransactionOnBscScan = async (txHash, expectedAmount = null) => {
   try {
     // IMPORTANT: Get this key from BscScan.com
-    const API_KEY = process.env.ETHERSCAN_API_KEY || ; 
+    const API_KEY = process.env.ETHERSCAN_API_KEY;
     
     // CRITICAL: Use BSC endpoint (Not Etherscan.io)
     const BSCSCAN_API_URL = "https://api.bscscan.com/api"; // <-- **CHANGE: Fixed missing /api**
