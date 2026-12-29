@@ -14,10 +14,10 @@ const canViewFanDocument = async (viewerId, fanId, isAdmin) => {
   const pages = await Creator.find({ userid: String(viewerId) }).select("_id").lean();
   if (!pages.length) return null;
 
-  const portfolioIds = pages.map((p) => String(p._id));
+  const pageIds = pages.map((p) => String(p._id));
   const open = await Requests.exists({
     userid: String(fanId),
-    creator_page_id: { $in: portfolioIds },
+    creator_page_id: { $in: pageIds },
     status: { $in: OPEN_STATUSES },
   });
   return open ? "creator" : null;

@@ -52,7 +52,7 @@ const getMyCreator = async (req, res) => {
         creator.host_id
       ].filter(Boolean);
 
-    let firstPortfolioCreatedAt = null;
+    let firstPageCreatedAt = null;
 
       for (const userId of possibleUserIds) {
         try {
@@ -63,7 +63,7 @@ const getMyCreator = async (req, res) => {
               vipEndDate: user.vipEndDate || null
             };
             isOnline = user.active || false;
-            firstPortfolioCreatedAt = user.first_page_created_at || null;
+            firstPageCreatedAt = user.first_page_created_at || null;
 
             // Check if current user is following this creator
             if (userid && user.followers && user.followers.includes(userid)) {
@@ -77,8 +77,8 @@ const getMyCreator = async (req, res) => {
       }
 
       const NEW_BADGE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-      const isNew = !!firstPortfolioCreatedAt &&
-        (Date.now() - new Date(firstPortfolioCreatedAt).getTime()) <= NEW_BADGE_WINDOW_MS;
+      const isNew = !!firstPageCreatedAt &&
+        (Date.now() - new Date(firstPageCreatedAt).getTime()) <= NEW_BADGE_WINDOW_MS;
 
       return {
         hostid: creator._id,

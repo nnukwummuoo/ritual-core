@@ -18,8 +18,8 @@ Previously, when a creator deleted their page, users who had pending fan meet re
 
 **Main Functions:**
 - `cleanupOrphanedPendingBalances()` - Scans all pending requests and refunds users if page is deleted
-- `validatePortfolioExists(creatorPageId)` - Checks if a page exists
-- `processPortfolioDeletionRefund(creatorPageId)` - Processes refunds when a specific page is deleted
+- `validatePageExists(creatorPageId)` - Checks if a page exists
+- `processPageDeletionRefund(creatorPageId)` - Processes refunds when a specific page is deleted
 - `getPendingBalanceStats()` - Returns statistics about pending balances
 
 **Key Features:**
@@ -80,7 +80,7 @@ node scripts/runCleanup.js
       "totalPendingRequests": 15,
       "orphanedRequests": 3,
       "orphanedAmount": 150.00,
-      "orphanedPortfolios": ["portfolio1", "portfolio2"]
+      "orphanedPages": ["page1", "page2"]
     },
     "cleanupService": {
       "isRunning": false,
@@ -100,7 +100,7 @@ The `deletecreator.js` controller now automatically processes refunds when a pag
 ```javascript
 // Process refunds for pending requests before page deletion
 try {
-  const refundResult = await processPortfolioDeletionRefund(hostid);
+  const refundResult = await processPageDeletionRefund(hostid);
   if (refundResult.success) {
     console.log(`Processed ${refundResult.processed} refunds totaling ${refundResult.totalAmount}`);
   }
@@ -132,8 +132,8 @@ The system generates comprehensive logs:
 ```
 Starting cleanup of orphaned pending balances...
 Found 15 pending requests to check
-Page portfolio123 not found for request req456
-Refunded 50.00 to user user789 for deleted page portfolio123
+Page page123 not found for request req456
+Refunded 50.00 to user user789 for deleted page page123
 Cleanup completed:
 - Requests processed: 15
 - Users refunded: 3

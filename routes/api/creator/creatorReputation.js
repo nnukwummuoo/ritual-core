@@ -2,6 +2,6 @@ const express = require("express");
 const router = express.Router();
 const getCreatorReputation = require("../../../Controller/Creator/creatorReputation");
 
-router.get("/:portfolioId", getCreatorReputation);
+router.get("/:pageId", getCreatorReputation);
 
 module.exports = router;

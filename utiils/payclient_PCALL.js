@@ -18,7 +18,7 @@ const pay = async(userid,toid,amount)=>{
         }
 
           // getting creator for knowing it request price
-          //let creator = await creatordb.findOne({_id:uscreator_portfolio_id}).exec()
+          //let creator = await creatordb.findOne({_id:uscreator_page_id}).exec()
           
           //console.log("creator price "+price)
          let user_paying = await userdb.findOne({_id:userid}).exec()

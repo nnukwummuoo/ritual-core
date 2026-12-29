@@ -4,9 +4,9 @@ const userdb = require("../../Creators/userdb");
 const { applyRanking } = require("../../helpers/creatorRanking");
 
 const NEW_BADGE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-const isWithinNewBadgeWindow = (firstPortfolioCreatedAt) =>
-  !!firstPortfolioCreatedAt &&
-  (Date.now() - new Date(firstPortfolioCreatedAt).getTime()) <= NEW_BADGE_WINDOW_MS;
+const isWithinNewBadgeWindow = (firstPageCreatedAt) =>
+  !!firstPageCreatedAt &&
+  (Date.now() - new Date(firstPageCreatedAt).getTime()) <= NEW_BADGE_WINDOW_MS;
 
 const getAllCreators = async (req, res) => {
   try {
@@ -26,7 +26,7 @@ const getAllCreators = async (req, res) => {
     // on this public endpoint.
     const userIds = [...new Set(allCreators.map((c) => c.userid).filter(Boolean))];
     const owners = await userdb.find({ _id: { $in: userIds } }, "first_page_created_at").exec();
-    const firstPortfolioMap = new Map(owners.map((u) => [String(u._id), u.first_page_created_at]));
+    const firstPageMap = new Map(owners.map((u) => [String(u._id), u.first_page_created_at]));
 
     const host = allCreators.map((creator) => {
       const photolink = creator.creatorfiles.map((creatorfile) => creatorfile.creatorfilelink);
@@ -61,7 +61,7 @@ const getAllCreators = async (req, res) => {
         isFollowing: false,
         // Server-computed, permanent — tied to the account's very first ever
         // page, never resets on delete/recreate, ignores client storage.
-        isNew: isWithinNewBadgeWindow(firstPortfolioMap.get(String(creator.userid))),
+        isNew: isWithinNewBadgeWindow(firstPageMap.get(String(creator.userid))),
       };
     });
 

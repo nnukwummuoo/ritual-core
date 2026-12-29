@@ -28,12 +28,12 @@ const canSeeStats = async (viewer) => {
 
 const getCreatorReputation = async (req, res) => {
   try {
-    const { portfolioId } = req.params;
-    if (!mongoose.isValidObjectId(portfolioId)) {
+    const { pageId } = req.params;
+    if (!mongoose.isValidObjectId(pageId)) {
       return res.status(400).json({ ok: false, message: "Invalid page id" });
     }
 
-    const creator = await creators.findById(portfolioId).select("userid").lean();
+    const creator = await creators.findById(pageId).select("userid").lean();
     if (!creator) return res.status(404).json({ ok: false, message: "Creator not found" });
 
     const viewer = getViewer(req);

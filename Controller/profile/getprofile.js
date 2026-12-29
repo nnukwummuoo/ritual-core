@@ -15,7 +15,7 @@ const readProfile = async (req, res) => {
   let emailnot = false;
   let pushnot = false;
 
-  let Creator_portfolio;
+  let Creator_page;
 
   try {
     let du;
@@ -78,9 +78,9 @@ const readProfile = async (req, res) => {
     }
 
     if (creatorava) {
-      Creator_portfolio = true
+      Creator_page = true
     } else {
-      Creator_portfolio = false;
+      Creator_page = false;
     }
 
     if (du.creator_verified) {
@@ -92,7 +92,7 @@ const readProfile = async (req, res) => {
     dues = du.toObject();
     dues.userId = userid; // ensure string id for frontend
     dues.exclusive = exclusive;
-    dues.creator = Creator_portfolio;
+    dues.creator = Creator_page;
     // Also set creator_page field (use value from userdb which is updated when page is created/deleted)
     dues.creator_page = du.creator_page || false;
     dues.emailnot = emailnot;

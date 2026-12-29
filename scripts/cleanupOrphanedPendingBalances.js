@@ -84,7 +84,7 @@ const cleanupOrphanedPendingBalances = async () => {
  * Validate page existence for a specific request
  * This can be used in real-time request processing
  */
-const validatePortfolioExists = async (creatorPageId) => {
+const validatePageExists = async (creatorPageId) => {
   try {
     const creator = await creatordb.findOne({ _id: creatorPageId }).exec();
     return !!creator;
@@ -98,7 +98,7 @@ const validatePortfolioExists = async (creatorPageId) => {
  * Process a single request refund when page is deleted
  * This can be called when a page is deleted
  */
-const processPortfolioDeletionRefund = async (creatorPageId) => {
+const processPageDeletionRefund = async (creatorPageId) => {
   try {
     // Find all pending requests for this page
     const pendingRequests = await requestdb.find({
@@ -171,7 +171,7 @@ const getPendingBalanceStats = async () => {
 
     let orphanedCount = 0;
     let orphanedAmount = 0;
-    const orphanedPortfolios = new Set();
+    const orphanedPages = new Set();
 
     for (const request of pendingRequests) {
       const creatorExists = await creatordb.findOne({
@@ -181,7 +181,7 @@ const getPendingBalanceStats = async () => {
       if (!creatorExists) {
         orphanedCount++;
         orphanedAmount += parseFloat(request.price) || 0;
-        orphanedPortfolios.add(request.creator_page_id);
+        orphanedPages.add(request.creator_page_id);
       }
     }
 
@@ -189,7 +189,7 @@ const getPendingBalanceStats = async () => {
       totalPendingRequests: pendingRequests.length,
       orphanedRequests: orphanedCount,
       orphanedAmount: orphanedAmount,
-      orphanedPortfolios: Array.from(orphanedPortfolios)
+      orphanedPages: Array.from(orphanedPages)
     };
   } catch (error) {
     console.error("Error getting pending balance stats:", error);
@@ -199,7 +199,7 @@ const getPendingBalanceStats = async () => {
 
 module.exports = {
   cleanupOrphanedPendingBalances,
-  validatePortfolioExists,
-  processPortfolioDeletionRefund,
+  validatePageExists,
+  processPageDeletionRefund,
   getPendingBalanceStats
 };

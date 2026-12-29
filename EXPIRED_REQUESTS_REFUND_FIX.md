@@ -50,7 +50,7 @@ This document explains the automatic expiration and refund system for fan meet/f
 ### Modified Files
 1. **`scripts/processExpiredRequests.js`**
    - Fixed: Added Fan Call check to skip refunds
-   - Fixed: Properly gets creator's userid instead of portfolio_id
+   - Fixed: Properly gets creator's userid instead of page_id
    - Improved: More lenient refund logic (handles partial refunds)
    - Improved: Better logging and error handling
 

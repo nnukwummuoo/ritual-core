@@ -174,7 +174,7 @@ app.use("/changepassword", require("./routes/Auth/changepassword"));
 app.use("/getpostcomment", require("./routes/api/comment/Getallcomment"));
 app.use("/getprofilebyid", require("./routes/api/profile/Profile"));
 app.use("/getverifycreator", require("./routes/api/creator/getlivecreator"));
-app.use("/getcreatorbyportfolioid", require("./routes/api/creator/getcreatorbyportfolioid"));
+app.use("/getcreatorbypageid", require("./routes/api/creator/getcreatorbypageid"));
 app.use("/sitemap-creators", require("./routes/api/creator/sitemapCreators"));
 app.use("/public-creators", require("./routes/api/creator/publicCreators"));
 app.use("/creator-reputation", require("./routes/api/creator/creatorReputation"));
@@ -198,7 +198,7 @@ app.use(
   require("./routes/api/Profilemore/editprofilemore")
 );
 app.use("/creator", require("./routes/api/creator/creators"));
-app.use("/creator/check", require("./routes/api/creator/checkportfolio"));
+app.use("/creator/check", require("./routes/api/creator/checkpage"));
 app.use("/editcreator", require("./routes/api/creator/editecreator"));
 app.use("/postdocument", require("./routes/api/creator/postdocument"));
 app.use("/getdocument", require("./routes/api/creator/getdocument"));
@@ -1521,7 +1521,7 @@ startPruneDeadTransactionsCron();
             await mainbalance.create(creatorHistory);
             console.log('📝 [Billing] Created creator transaction history:', creatorHistory);
             console.log('📝 [Billing] Creator IDs:', {
-              portfolioId: creator_page_id,
+              pageId: creator_page_id,
               actualCreatorId: creator._id,
               creatorUsername: creator.username
             });

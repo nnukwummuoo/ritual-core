@@ -23,7 +23,7 @@ This system automatically handles pending balances when creator pages are delete
 
 **Main Functions:**
 - `refundPendingBalances()` - Scans all pending requests and refunds users if page is deleted
-- `processPortfolioDeletionRefund(creatorPageId)` - Processes refunds when a specific page is deleted
+- `processPageDeletionRefund(creatorPageId)` - Processes refunds when a specific page is deleted
 - `getPendingBalanceStats()` - Returns statistics about pending balances
 
 **Key Features:**
@@ -40,12 +40,12 @@ This system automatically handles pending balances when creator pages are delete
 - Logs refund processing results
 - Doesn't fail page deletion if refund processing fails
 
-### 3. Cleanup Script (`scripts/cleanupDeletedPortfolios.js`)
+### 3. Cleanup Script (`scripts/cleanupDeletedPages.js`)
 
 **Usage:**
 ```bash
 # Run cleanup for already deleted pages
-node scripts/cleanupDeletedPortfolios.js
+node scripts/cleanupDeletedPages.js
 ```
 
 **Features:**
@@ -70,7 +70,7 @@ node scripts/cleanupDeletedPortfolios.js
       "totalPendingRequests": 15,
       "orphanedRequests": 3,
       "orphanedAmount": 150.00,
-      "orphanedPortfolios": ["portfolio1", "portfolio2"]
+      "orphanedPages": ["page1", "page2"]
     }
   }
 }
@@ -81,7 +81,7 @@ node scripts/cleanupDeletedPortfolios.js
 ### Real-time Refund Process
 
 1. **Creator deletes page** → `deletecreator.js` is called
-2. **Before deletion** → `processPortfolioDeletionRefund()` is called
+2. **Before deletion** → `processPageDeletionRefund()` is called
 3. **Find pending requests** → All requests for that page ID
 4. **Refund users** → Move money from pending back to balance
 5. **Update request status** → Mark requests as "cancelled"
@@ -103,7 +103,7 @@ node scripts/cleanupDeletedPortfolios.js
 
 ```bash
 # Run cleanup script
-node scripts/cleanupDeletedPortfolios.js
+node scripts/cleanupDeletedPages.js
 
 # Check statistics via API
 curl -X GET "http://localhost:3100/api/pending-balance/stats" \
@@ -184,8 +184,8 @@ The system includes comprehensive error handling:
 ```
 Starting refund process for deleted pages...
 Found 15 pending requests to check
-Page portfolio123 not found for request req456
-Refunded 50.00 to user user789 for deleted page portfolio123
+Page page123 not found for request req456
+Refunded 50.00 to user user789 for deleted page page123
 Refund process completed:
 - Requests processed: 15
 - Users refunded: 3
@@ -242,7 +242,7 @@ Refund process completed:
 
 ```bash
 # Test the cleanup script
-node scripts/cleanupDeletedPortfolios.js
+node scripts/cleanupDeletedPages.js
 
 # Test API endpoints
 curl -X GET "http://localhost:3100/api/pending-balance/stats"
@@ -274,7 +274,7 @@ curl -X GET "http://localhost:3100/api/pending-balance/stats"
 curl -X GET "http://localhost:3100/api/pending-balance/stats"
 
 # Run cleanup with detailed output
-node scripts/cleanupDeletedPortfolios.js
+node scripts/cleanupDeletedPages.js
 
 # Check database directly
 # (Use MongoDB client to query requests and users collections)

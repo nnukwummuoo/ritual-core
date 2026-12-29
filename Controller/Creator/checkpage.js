@@ -1,6 +1,6 @@
 const userdb = require("../../Creators/userdb");
 
-const checkPortfolio = async (req, res) => {
+const checkPage = async (req, res) => {
     const userid = req.params.userid || req.body.userid;
 
     if (!userid) {
@@ -22,8 +22,8 @@ const checkPortfolio = async (req, res) => {
 
         return res.status(200).json({
             ok: true,
-            hasPortfolio: user.creator_page === true,
-            portfolioId: user.creator_page_id || null,
+            hasPage: user.creator_page === true,
+            pageId: user.creator_page_id || null,
         });
     } catch (err) {
         return res.status(500).json({
@@ -33,4 +33,4 @@ const checkPortfolio = async (req, res) => {
     }
 };
 
-module.exports = checkPortfolio;
+module.exports = checkPage;

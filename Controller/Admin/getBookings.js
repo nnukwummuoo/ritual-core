@@ -37,11 +37,11 @@ exports.getBookings = async (req, res) => {
     const bookings = await requestdb.find(query).sort(sort).lean();
 
     const fanIds = [...new Set(bookings.map((b) => b.userid).filter(Boolean))];
-    const creatorPortfolioIds = [...new Set(bookings.map((b) => b.creator_page_id).filter(Boolean))];
+    const creatorPageIds = [...new Set(bookings.map((b) => b.creator_page_id).filter(Boolean))];
 
     const [fans, creators] = await Promise.all([
       userdb.find({ _id: { $in: fanIds } }).select("_id firstname lastname username").lean(),
-      creatordb.find({ _id: { $in: creatorPortfolioIds } }).select("_id name userid").lean(),
+      creatordb.find({ _id: { $in: creatorPageIds } }).select("_id name userid").lean(),
     ]);
 
     const fanMap = new Map(fans.map((f) => [f._id.toString(), f]));

@@ -6,7 +6,7 @@
 
 const mongoose = require('mongoose');
 
-async function testPortfolioDeletion() {
+async function testPageDeletion() {
   try {
     console.log("🧪 Testing Page Deletion Refund");
     console.log("====================================");
@@ -67,12 +67,12 @@ async function testPortfolioDeletion() {
 
     // Test the refund function with a real page ID if there are active requests
     if (activeRequests.length > 0) {
-      const testPortfolioId = activeRequests[0].creator_page_id;
-      console.log(`\n🧪 Testing refund function with page: ${testPortfolioId}`);
+      const testPageId = activeRequests[0].creator_page_id;
+      console.log(`\n🧪 Testing refund function with page: ${testPageId}`);
       
       try {
-        const { processPortfolioDeletionRefund } = require('./refundPendingBalances');
-        const result = await processPortfolioDeletionRefund(testPortfolioId);
+        const { processPageDeletionRefund } = require('./refundPendingBalances');
+        const result = await processPageDeletionRefund(testPageId);
         console.log('Refund result:', result);
       } catch (error) {
         console.error('Refund function error:', error.message);
@@ -92,4 +92,4 @@ async function testPortfolioDeletion() {
 }
 
 // Run the test
-testPortfolioDeletion().catch(console.error);
+testPageDeletion().catch(console.error);

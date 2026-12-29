@@ -5,7 +5,7 @@
  */
 
 const mongoose = require('mongoose');
-const { processPortfolioDeletionRefund, getPendingBalanceStats } = require('./refundPendingBalances');
+const { processPageDeletionRefund, getPendingBalanceStats } = require('./refundPendingBalances');
 
 async function testRefundSystem() {
   try {
@@ -36,8 +36,8 @@ async function testRefundSystem() {
 
     // Test the refund function with a fake page ID
     console.log("\n🔄 Testing refund function...");
-    const testPortfolioId = "test_portfolio_123";
-    const result = await processPortfolioDeletionRefund(testPortfolioId);
+    const testPageId = "test_page_123";
+    const result = await processPageDeletionRefund(testPageId);
     console.log("Refund result:", result);
 
     console.log("\n✅ Test completed successfully!");

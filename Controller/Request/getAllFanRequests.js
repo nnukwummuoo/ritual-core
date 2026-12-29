@@ -53,13 +53,13 @@ const getAllFanRequests = async (req, res) => {
     uniqueRequests.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
     // Pre-fetch all creator data to avoid multiple database calls
-    const creatorPortfolioIds = uniqueRequests
+    const creatorPageIds = uniqueRequests
       .filter(req => req._userRole === 'fan')
       .map(req => req.creator_page_id);
 
     const creatorDataMap = new Map();
-    if (creatorPortfolioIds.length > 0) {
-      const creatorDataList = await creatordb.find({ _id: { $in: creatorPortfolioIds } }).exec();
+    if (creatorPageIds.length > 0) {
+      const creatorDataList = await creatordb.find({ _id: { $in: creatorPageIds } }).exec();
       creatorDataList.forEach(creator => {
         creatorDataMap.set(creator._id.toString(), creator);
       });

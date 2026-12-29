@@ -4,7 +4,7 @@ const creators = require("../../Creators/creators");
 const userdb = require("../../Creators/userdb");
 const { deleteFile } = require("../../utiils/storj");
 const { getViewer } = require("../../utiils/viewerAccess");
-const { processPortfolioDeletionRefund } = require("../../scripts/refundPendingBalances");
+const { processPageDeletionRefund } = require("../../scripts/refundPendingBalances");
 
 const createCreator = async (req, res) => {
   const hostid = req.body.hostid;
@@ -58,7 +58,7 @@ const createCreator = async (req, res) => {
     // Process refunds for pending requests BEFORE page deletion
     console.log(`🔄 Starting refund process for page ${hostid}`);
     try {
-      const refundResult = await processPortfolioDeletionRefund(hostid);
+      const refundResult = await processPageDeletionRefund(hostid);
       if (refundResult.success) {
         console.log(`✅ Processed ${refundResult.processed} refunds totaling ${refundResult.totalAmount} for deleted page ${hostid}`);
       } else {

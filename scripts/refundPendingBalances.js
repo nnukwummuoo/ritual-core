@@ -99,7 +99,7 @@ const refundPendingBalances = async () => {
 /**
  * Process refunds for a specific page when it's being deleted
  */
-const processPortfolioDeletionRefund = async (creatorPageId) => {
+const processPageDeletionRefund = async (creatorPageId) => {
   console.log(`🔄 Processing refunds for deleted page: ${creatorPageId}`);
   
   try {
@@ -195,7 +195,7 @@ const getPendingBalanceStats = async () => {
 
     let orphanedCount = 0;
     let orphanedAmount = 0;
-    const orphanedPortfolios = new Set();
+    const orphanedPages = new Set();
 
     for (const request of pendingRequests) {
       const creatorExists = await creatordb.findOne({
@@ -205,7 +205,7 @@ const getPendingBalanceStats = async () => {
       if (!creatorExists) {
         orphanedCount++;
         orphanedAmount += parseFloat(request.price) || 0;
-        orphanedPortfolios.add(request.creator_page_id);
+        orphanedPages.add(request.creator_page_id);
       }
     }
 
@@ -213,7 +213,7 @@ const getPendingBalanceStats = async () => {
       totalPendingRequests: pendingRequests.length,
       orphanedRequests: orphanedCount,
       orphanedAmount: orphanedAmount,
-      orphanedPortfolios: Array.from(orphanedPortfolios)
+      orphanedPages: Array.from(orphanedPages)
     };
   } catch (error) {
     console.error("Error getting pending balance stats:", error);
@@ -223,6 +223,6 @@ const getPendingBalanceStats = async () => {
 
 module.exports = {
   refundPendingBalances,
-  processPortfolioDeletionRefund,
+  processPageDeletionRefund,
   getPendingBalanceStats
 };
