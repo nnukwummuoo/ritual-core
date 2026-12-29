@@ -25,9 +25,9 @@ const updatePost = async (req,res)=>{
     }
   
    try{
-        // Check if user is a creator and delete portfolio
+        // Check if user is a creator and delete page
         if (user.creator_portfolio) {
-            console.log('Deleting creator portfolio for user:', userid);
+            console.log('Deleting creator page for user:', userid);
             
             // Get creator data
             const creatorData = await creators.findOne({ userid: userid }).exec();
@@ -79,7 +79,7 @@ const updatePost = async (req,res)=>{
                 // Delete creator record
                 await creators.deleteOne({ userid: userid }).exec();
                 
-                console.log('Creator portfolio deleted successfully');
+                console.log('Creator page deleted successfully');
             }
         }
 
@@ -88,7 +88,7 @@ const updatePost = async (req,res)=>{
 
         return res.status(200).json({
             "ok": true,
-            "message": `User deleted successfully${user.creator_portfolio ? ' (including creator portfolio)' : ''}`,
+            "message": `User deleted successfully${user.creator_portfolio ? ' (including creator page)' : ''}`,
             "id": userid,
             "wasCreator": user.creator_portfolio || false
         });

@@ -1512,7 +1512,7 @@ startPruneDeadTransactionsCron();
             console.log('📝 [Billing] Created user transaction history:', userHistory);
 
             const creatorHistory = {
-              userid: creator._id, // Use the actual creator's user ID, not the portfolio ID
+              userid: creator._id, // Use the actual creator's user ID, not the page ID
               details: `Fan call - payment received for 1 minute`,
               spent: "0",
               income: `${amount}`,

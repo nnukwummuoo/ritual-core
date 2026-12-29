@@ -20,7 +20,7 @@ const optionalAuth = (req, res, next) => {
 // Submit a rating for a completed request
 router.post("/submit", verifyJwt, submitRating);
 
-// Get ALL ratings for a specific creator portfolio (both fan-to-creator and creator-to-creator)
+// Get ALL ratings for a specific creator page (both fan-to-creator and creator-to-creator)
 router.get("/creator/:creatorId/all", getAllCreatorRatings);
 
 // Get ALL ratings for a specific user (for user profile page)

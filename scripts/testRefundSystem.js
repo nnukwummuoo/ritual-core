@@ -34,7 +34,7 @@ async function testRefundSystem() {
     const stats = await getPendingBalanceStats();
     console.log(stats);
 
-    // Test the refund function with a fake portfolio ID
+    // Test the refund function with a fake page ID
     console.log("\n🔄 Testing refund function...");
     const testPortfolioId = "test_portfolio_123";
     const result = await processPortfolioDeletionRefund(testPortfolioId);

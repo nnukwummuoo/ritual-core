@@ -88,18 +88,18 @@ if (typeof tours === "string") {
  if (!currentuser) {
     return res.status(409).json({
       ok: false,
-      message: `User can not edit portfolio`,
+      message: `User can not edit page`,
     });
   }
 
-  // Only the portfolio owner (or an admin) may edit
+  // Only the page owner (or an admin) may edit
   const viewer = getViewer(req);
   if (!viewer) {
     return res.status(401).json({ ok: false, message: "Please log in again" });
   }
   const viewerIsAdmin = viewer.isAdmin === true || viewer.isAdmin === "true" || viewer.isAdmin === 1;
   if (!viewerIsAdmin && String(viewer.userId) !== String(hostid)) {
-    return res.status(403).json({ ok: false, message: "You can't edit this portfolio" });
+    return res.status(403).json({ ok: false, message: "You can't edit this page" });
   }
 
   // Schedule Tour: anyone can remove tours, only VIP (or admin) can add new ones

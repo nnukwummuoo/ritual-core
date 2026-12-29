@@ -160,7 +160,7 @@ const readPost = async (req, res) => {
     // Enrich posts with creator hosttype and filter comments
     const postsWithFilteredComments = await Promise.all(
       filteredPosts.map(async (post) => {
-        // Fetch creator hosttype if user has a creator portfolio
+        // Fetch creator hosttype if user has a creator page
         if (post.user?.creator_portfolio && post.user?.creator_portfolio_id) {
           try {
             const creator = await creatorDB.findById(post.user.creator_portfolio_id).exec();

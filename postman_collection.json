@@ -306,7 +306,7 @@
       "name": "Creator",
       "item": [
         {
-          "name": "Create Portfolio (Multipart with Refresh Token)",
+          "name": "Create Page (Multipart with Refresh Token)",
           "request": {
             "method": "PUT",
             "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
@@ -344,7 +344,7 @@
           }
         },
         {
-          "name": "Edit Portfolio (Multipart)",
+          "name": "Edit Page (Multipart)",
           "request": {
             "method": "POST",
             "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },

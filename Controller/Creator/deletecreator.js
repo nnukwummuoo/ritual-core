@@ -34,7 +34,7 @@ const createCreator = async (req, res) => {
     if (!currentuser) {
       return res.status(409).json({
         ok: false,
-       message: `user can not edit portfolio`,
+       message: `user can not edit page`,
       });
     }
 
@@ -44,7 +44,7 @@ const createCreator = async (req, res) => {
     }
     const viewerIsAdmin = viewer.isAdmin === true || viewer.isAdmin === "true" || viewer.isAdmin === 1;
     if (!viewerIsAdmin && String(viewer.userId) !== String(currentuser.userid)) {
-      return res.status(403).json({ ok: false, message: "You can't delete this portfolio" });
+      return res.status(403).json({ ok: false, message: "You can't delete this page" });
     }
 
     const user = (await userdb.findOne({ _id: currentuser.userid }).exec() || await userdb.findOne({ creator_portfolio_id: hostid }).exec());
@@ -55,17 +55,17 @@ const createCreator = async (req, res) => {
 
     //await data.databar.deleteDocument(data.dataid,data.creatorCol,currentuser.$id)
 
-    // Process refunds for pending requests BEFORE portfolio deletion
-    console.log(`🔄 Starting refund process for portfolio ${hostid}`);
+    // Process refunds for pending requests BEFORE page deletion
+    console.log(`🔄 Starting refund process for page ${hostid}`);
     try {
       const refundResult = await processPortfolioDeletionRefund(hostid);
       if (refundResult.success) {
-        console.log(`✅ Processed ${refundResult.processed} refunds totaling ${refundResult.totalAmount} for deleted portfolio ${hostid}`);
+        console.log(`✅ Processed ${refundResult.processed} refunds totaling ${refundResult.totalAmount} for deleted page ${hostid}`);
       } else {
-        console.log(`⚠️ Refund process completed but no refunds were processed for portfolio ${hostid}`);
+        console.log(`⚠️ Refund process completed but no refunds were processed for page ${hostid}`);
       }
     } catch (refundError) {
-      console.error("❌ Error processing refunds for deleted portfolio:", refundError);
+      console.error("❌ Error processing refunds for deleted page:", refundError);
       // Don't fail the deletion if refund processing fails
     }
 

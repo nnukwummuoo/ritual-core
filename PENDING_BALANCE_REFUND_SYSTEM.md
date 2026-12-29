@@ -2,19 +2,19 @@
 
 ## Problem Description
 
-When fans make requests to creators, their balance is deducted and moved to "pending" status. This pending balance is tied to the creator's portfolio ID. However, if a creator deletes their portfolio after fans have made requests, the fans' money gets stuck in "pending" status because:
+When fans make requests to creators, their balance is deducted and moved to "pending" status. This pending balance is tied to the creator's page ID. However, if a creator deletes their page after fans have made requests, the fans' money gets stuck in "pending" status because:
 
-1. The creator portfolio no longer exists
+1. The creator page no longer exists
 2. The creator can't accept/decline the request
 3. The request remains in "pending" status indefinitely
 4. The fan's balance stays in "pending" state forever
 
 ## Solution Overview
 
-This system automatically handles pending balances when creator portfolios are deleted by:
+This system automatically handles pending balances when creator pages are deleted by:
 
-1. **Real-time Refunds**: When a creator deletes their portfolio, all pending requests are automatically refunded
-2. **Cleanup Script**: For portfolios that were already deleted, a cleanup script finds and refunds orphaned pending balances
+1. **Real-time Refunds**: When a creator deletes their page, all pending requests are automatically refunded
+2. **Cleanup Script**: For pages that were already deleted, a cleanup script finds and refunds orphaned pending balances
 3. **Admin Monitoring**: Admin endpoints to monitor and manually trigger cleanup
 
 ## System Components
@@ -22,34 +22,34 @@ This system automatically handles pending balances when creator portfolios are d
 ### 1. Core Refund Script (`scripts/refundPendingBalances.js`)
 
 **Main Functions:**
-- `refundPendingBalances()` - Scans all pending requests and refunds users if portfolio is deleted
-- `processPortfolioDeletionRefund(creatorPortfolioId)` - Processes refunds when a specific portfolio is deleted
+- `refundPendingBalances()` - Scans all pending requests and refunds users if page is deleted
+- `processPortfolioDeletionRefund(creatorPortfolioId)` - Processes refunds when a specific page is deleted
 - `getPendingBalanceStats()` - Returns statistics about pending balances
 
 **Key Features:**
-- Automatically refunds users when portfolios are deleted
+- Automatically refunds users when pages are deleted
 - Updates request status to "cancelled"
 - Creates transaction history entries
 - Handles errors gracefully
 
-### 2. Portfolio Deletion Handler (`Controller/Creator/deletecreator.js`)
+### 2. Page Deletion Handler (`Controller/Creator/deletecreator.js`)
 
 **Updated Features:**
-- Automatically processes refunds BEFORE deleting the portfolio
-- Refunds all pending requests for the portfolio being deleted
+- Automatically processes refunds BEFORE deleting the page
+- Refunds all pending requests for the page being deleted
 - Logs refund processing results
-- Doesn't fail portfolio deletion if refund processing fails
+- Doesn't fail page deletion if refund processing fails
 
 ### 3. Cleanup Script (`scripts/cleanupDeletedPortfolios.js`)
 
 **Usage:**
 ```bash
-# Run cleanup for already deleted portfolios
+# Run cleanup for already deleted pages
 node scripts/cleanupDeletedPortfolios.js
 ```
 
 **Features:**
-- Finds all pending requests where creator portfolio no longer exists
+- Finds all pending requests where creator page no longer exists
 - Refunds users their pending balances
 - Provides detailed statistics
 - Handles errors gracefully
@@ -80,19 +80,19 @@ node scripts/cleanupDeletedPortfolios.js
 
 ### Real-time Refund Process
 
-1. **Creator deletes portfolio** → `deletecreator.js` is called
+1. **Creator deletes page** → `deletecreator.js` is called
 2. **Before deletion** → `processPortfolioDeletionRefund()` is called
-3. **Find pending requests** → All requests for that portfolio ID
+3. **Find pending requests** → All requests for that page ID
 4. **Refund users** → Move money from pending back to balance
 5. **Update request status** → Mark requests as "cancelled"
 6. **Create transaction history** → Log refund transactions
-7. **Delete portfolio** → Proceed with normal deletion
+7. **Delete page** → Proceed with normal deletion
 
-### Cleanup Process for Already Deleted Portfolios
+### Cleanup Process for Already Deleted Pages
 
 1. **Scan all pending requests** → Find requests with status "request" or "pending"
-2. **Check portfolio existence** → Verify if creator portfolio still exists
-3. **Identify orphaned requests** → Requests where portfolio doesn't exist
+2. **Check page existence** → Verify if creator page still exists
+3. **Identify orphaned requests** → Requests where page doesn't exist
 4. **Refund users** → Move money from pending back to balance
 5. **Update request status** → Mark requests as "cancelled"
 6. **Create transaction history** → Log refund transactions
@@ -161,7 +161,7 @@ Each refund creates a transaction history entry:
 ```javascript
 {
   userid: "user123",
-  details: "Refund for deleted portfolio - Fan meet request",
+  details: "Refund for deleted page - Fan meet request",
   spent: "0",
   income: "100.00",
   date: "1703123456789"
@@ -174,7 +174,7 @@ The system includes comprehensive error handling:
 
 1. **Database Connection Errors** - Logged and handled gracefully
 2. **Individual Request Errors** - Processed individually, doesn't stop the entire cleanup
-3. **Portfolio Deletion Errors** - Refund processing doesn't fail the deletion
+3. **Page Deletion Errors** - Refund processing doesn't fail the deletion
 4. **API Errors** - Proper error responses with status codes
 
 ## Monitoring and Logging
@@ -182,10 +182,10 @@ The system includes comprehensive error handling:
 ### Console Logs
 
 ```
-Starting refund process for deleted portfolios...
+Starting refund process for deleted pages...
 Found 15 pending requests to check
-Portfolio portfolio123 not found for request req456
-Refunded 50.00 to user user789 for deleted portfolio portfolio123
+Page portfolio123 not found for request req456
+Refunded 50.00 to user user789 for deleted page portfolio123
 Refund process completed:
 - Requests processed: 15
 - Users refunded: 3
@@ -214,11 +214,11 @@ Refund process completed:
 - Cleanup operations are logged for audit trails
 - No sensitive data is exposed in logs
 - Database operations use proper error handling
-- Refund processing doesn't fail portfolio deletion
+- Refund processing doesn't fail page deletion
 
 ## Performance Impact
 
-- **Minimal Impact**: Refunds only run when portfolios are deleted
+- **Minimal Impact**: Refunds only run when pages are deleted
 - **Efficient Queries**: Uses indexed fields for lookups
 - **Batch Processing**: Processes requests in batches
 - **Non-blocking**: Doesn't affect normal operations
@@ -229,9 +229,9 @@ Refund process completed:
 
 1. **Create test data:**
    - Create a user with balance
-   - Create a creator portfolio
+   - Create a creator page
    - Create a fan meet request (money goes to pending)
-   - Delete the creator portfolio
+   - Delete the creator page
 
 2. **Verify results:**
    - User's balance should be refunded
@@ -258,12 +258,12 @@ curl -X GET "http://localhost:3100/api/pending-balance/stats"
    - Check console logs for errors
 
 2. **Refunds not processed:**
-   - Verify portfolio deletion
+   - Verify page deletion
    - Check user balance updates
    - Review transaction history
 
 3. **High orphaned request count:**
-   - Check for portfolio deletion patterns
+   - Check for page deletion patterns
    - Verify cleanup is running
    - Consider running cleanup more frequently
 

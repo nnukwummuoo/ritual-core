@@ -62,7 +62,7 @@ async function debugRefundSystem() {
 
         if (!creatorExists) {
           orphanedCount++;
-          console.log(`❌ Orphaned request found: ${request._id} for portfolio ${request.creator_portfolio_id}`);
+          console.log(`❌ Orphaned request found: ${request._id} for page ${request.creator_portfolio_id}`);
         }
       }
       

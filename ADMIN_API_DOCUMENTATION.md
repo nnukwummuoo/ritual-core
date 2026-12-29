@@ -48,7 +48,7 @@ Edit user information including basic details, financial data, and creator statu
 ### 2. Delete User (Enhanced)
 **POST** `/deleteuser`
 
-Delete a user and all associated data. If the user is a creator, their portfolio will also be deleted.
+Delete a user and all associated data. If the user is a creator, their page will also be deleted.
 
 **Request Body:**
 ```json
@@ -61,7 +61,7 @@ Delete a user and all associated data. If the user is a creator, their portfolio
 ```json
 {
   "ok": true,
-  "message": "User deleted successfully (including creator portfolio)",
+  "message": "User deleted successfully (including creator page)",
   "id": "user_id_here",
   "wasCreator": true
 }
@@ -72,7 +72,7 @@ Delete a user and all associated data. If the user is a creator, their portfolio
 - All user posts and images
 - All user comments and likes
 - All user messages and notifications
-- If creator: portfolio, exclusive content, and all creator-related data
+- If creator: page, exclusive content, and all creator-related data
 - All financial records and transactions
 
 ### 3. Send Notification with Gender Filter

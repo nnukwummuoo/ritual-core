@@ -93,7 +93,7 @@ const buildBookingDisplay = (s) => {
   return { mode: "full", completed: s.completed, rate: Math.floor(s.rate) };
 };
 
-// 10-minute in-memory cache so a popular portfolio doesn't re-scan messages on every view
+// 10-minute in-memory cache so a popular page doesn't re-scan messages on every view
 const cache = new Map();
 const TTL = 10 * 60 * 1000;
 

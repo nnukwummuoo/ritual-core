@@ -4,8 +4,8 @@ const creatordb = require("../Creators/creators");
 const historydb = require("../Creators/mainbalance");
 
 /**
- * Script to clean up orphaned pending balances when creator portfolios are deleted
- * This script checks all pending requests and refunds users if the creator portfolio no longer exists
+ * Script to clean up orphaned pending balances when creator pages are deleted
+ * This script checks all pending requests and refunds users if the creator page no longer exists
  */
 const cleanupOrphanedPendingBalances = async () => {
   try {
@@ -20,7 +20,7 @@ const cleanupOrphanedPendingBalances = async () => {
 
     for (const request of pendingRequests) {
       try {
-        // Check if the creator portfolio still exists
+        // Check if the creator page still exists
         const creatorExists = await creatordb.findOne({
           _id: request.creator_portfolio_id
         }).exec();
@@ -42,7 +42,7 @@ const cleanupOrphanedPendingBalances = async () => {
             // Create refund history entry
             const refundHistory = {
               userid: request.userid,
-              details: `Refund for deleted portfolio - ${request.type || 'Fan meet'} request`,
+              details: `Refund for deleted page - ${request.type || 'Fan meet'} request`,
               spent: "0",
               income: `${refundAmount}`,
               date: `${Date.now().toString()}`
@@ -81,7 +81,7 @@ const cleanupOrphanedPendingBalances = async () => {
 };
 
 /**
- * Validate portfolio existence for a specific request
+ * Validate page existence for a specific request
  * This can be used in real-time request processing
  */
 const validatePortfolioExists = async (creatorPortfolioId) => {
@@ -89,18 +89,18 @@ const validatePortfolioExists = async (creatorPortfolioId) => {
     const creator = await creatordb.findOne({ _id: creatorPortfolioId }).exec();
     return !!creator;
   } catch (error) {
-    console.error(`Error validating portfolio ${creatorPortfolioId}:`, error);
+    console.error(`Error validating page ${creatorPortfolioId}:`, error);
     return false;
   }
 };
 
 /**
- * Process a single request refund when portfolio is deleted
- * This can be called when a portfolio is deleted
+ * Process a single request refund when page is deleted
+ * This can be called when a page is deleted
  */
 const processPortfolioDeletionRefund = async (creatorPortfolioId) => {
   try {
-    // Find all pending requests for this portfolio
+    // Find all pending requests for this page
     const pendingRequests = await requestdb.find({
       creator_portfolio_id: creatorPortfolioId,
       status: { $in: ["request", "pending"] }
@@ -126,7 +126,7 @@ const processPortfolioDeletionRefund = async (creatorPortfolioId) => {
           // Create refund history entry
           const refundHistory = {
             userid: request.userid,
-            details: `Portfolio deleted - ${request.type || 'Fan meet'} request refund`,
+            details: `Page deleted - ${request.type || 'Fan meet'} request refund`,
             spent: "0",
             income: `${refundAmount}`,
             date: `${Date.now().toString()}`
@@ -152,7 +152,7 @@ const processPortfolioDeletionRefund = async (creatorPortfolioId) => {
     };
 
   } catch (error) {
-    console.error("Error processing portfolio deletion refunds:", error);
+    console.error("Error processing page deletion refunds:", error);
     return {
       success: false,
       error: error.message

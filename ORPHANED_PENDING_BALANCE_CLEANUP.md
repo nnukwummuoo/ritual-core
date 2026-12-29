@@ -2,12 +2,12 @@
 
 ## Overview
 
-This system automatically handles pending balances when creator portfolios are deleted. When a creator deletes their portfolio, any pending fan meet requests are automatically refunded to the users.
+This system automatically handles pending balances when creator pages are deleted. When a creator deletes their page, any pending fan meet requests are automatically refunded to the users.
 
 ## Problem Solved
 
-Previously, when a creator deleted their portfolio, users who had pending fan meet requests would lose their money because:
-1. The portfolio no longer exists
+Previously, when a creator deleted their page, users who had pending fan meet requests would lose their money because:
+1. The page no longer exists
 2. The creator can't accept/decline the request
 3. The request would remain in "pending" status indefinitely
 4. The user's balance would stay in "pending" state
@@ -17,13 +17,13 @@ Previously, when a creator deleted their portfolio, users who had pending fan me
 ### 1. Core Cleanup Script (`scripts/cleanupOrphanedPendingBalances.js`)
 
 **Main Functions:**
-- `cleanupOrphanedPendingBalances()` - Scans all pending requests and refunds users if portfolio is deleted
-- `validatePortfolioExists(creatorPortfolioId)` - Checks if a portfolio exists
-- `processPortfolioDeletionRefund(creatorPortfolioId)` - Processes refunds when a specific portfolio is deleted
+- `cleanupOrphanedPendingBalances()` - Scans all pending requests and refunds users if page is deleted
+- `validatePortfolioExists(creatorPortfolioId)` - Checks if a page exists
+- `processPortfolioDeletionRefund(creatorPortfolioId)` - Processes refunds when a specific page is deleted
 - `getPendingBalanceStats()` - Returns statistics about pending balances
 
 **Key Features:**
-- Automatically refunds users when portfolios are deleted
+- Automatically refunds users when pages are deleted
 - Updates request status to "cancelled"
 - Creates transaction history entries
 - Handles errors gracefully
@@ -93,19 +93,19 @@ node scripts/runCleanup.js
 
 ## Integration Points
 
-### 1. Portfolio Deletion Handler
+### 1. Page Deletion Handler
 
-The `deletecreator.js` controller now automatically processes refunds when a portfolio is deleted:
+The `deletecreator.js` controller now automatically processes refunds when a page is deleted:
 
 ```javascript
-// Process refunds for pending requests before portfolio deletion
+// Process refunds for pending requests before page deletion
 try {
   const refundResult = await processPortfolioDeletionRefund(hostid);
   if (refundResult.success) {
     console.log(`Processed ${refundResult.processed} refunds totaling ${refundResult.totalAmount}`);
   }
 } catch (refundError) {
-  console.error("Error processing refunds for deleted portfolio:", refundError);
+  console.error("Error processing refunds for deleted page:", refundError);
 }
 ```
 
@@ -132,8 +132,8 @@ The system generates comprehensive logs:
 ```
 Starting cleanup of orphaned pending balances...
 Found 15 pending requests to check
-Portfolio portfolio123 not found for request req456
-Refunded 50.00 to user user789 for deleted portfolio portfolio123
+Page portfolio123 not found for request req456
+Refunded 50.00 to user user789 for deleted page portfolio123
 Cleanup completed:
 - Requests processed: 15
 - Users refunded: 3
@@ -171,7 +171,7 @@ The system includes comprehensive error handling:
 
 1. **Database Connection Errors** - Logged and handled gracefully
 2. **Individual Request Errors** - Processed individually, doesn't stop the entire cleanup
-3. **Portfolio Deletion Errors** - Refund processing doesn't fail the deletion
+3. **Page Deletion Errors** - Refund processing doesn't fail the deletion
 4. **Scheduler Errors** - Logged and continues running
 
 ## Testing
@@ -180,9 +180,9 @@ The system includes comprehensive error handling:
 
 1. **Create a test scenario:**
    - Create a user with balance
-   - Create a creator portfolio
+   - Create a creator page
    - Create a fan meet request (money goes to pending)
-   - Delete the creator portfolio
+   - Delete the creator page
    - Run cleanup manually
 
 2. **Check results:**
@@ -255,12 +255,12 @@ node scripts/runCleanup.js
    - Check console logs for errors
 
 2. **Refunds not processed:**
-   - Verify portfolio deletion
+   - Verify page deletion
    - Check user balance updates
    - Review transaction history
 
 3. **High orphaned request count:**
-   - Check for portfolio deletion patterns
+   - Check for page deletion patterns
    - Verify cleanup is running
    - Consider adjusting schedule frequency
 

@@ -105,7 +105,7 @@ const updateView = async (req, res) => {
         shouldNotify = true;
         notificationTitle = "You're getting noticed!";
         notificationEmoji = "🎉";
-        notificationMessage = `Your portfolio just hit 10 views - fans are starting to discover you 👀`;
+        notificationMessage = `Your page just hit 10 views - fans are starting to discover you 👀`;
       } else if (combinedTotal === 20 && combinedTotal > lastNotificationView) {
         shouldNotify = true;
         notificationTitle = "Still growing!";

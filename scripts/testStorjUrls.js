@@ -17,7 +17,7 @@ console.log('==========================');
 const testCases = [
   { bucket: 'post', key: 'test-image.jpg' },
   { bucket: 'profile', key: 'profile-pic.png' },
-  { bucket: 'creator', key: 'creator-portfolio.jpg' }
+  { bucket: 'creator', key: 'creator-page.jpg' }
 ];
 
 testCases.forEach(({ bucket, key }) => {

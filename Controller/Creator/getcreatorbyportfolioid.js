@@ -11,7 +11,7 @@ const createCreator = async (req, res) => {
   const hostid = req.body.hostid;
   const userid = req.body.userid;
   const username = req.body.username;
-  console.log("Received request to fetch creator by portfolio ID:", { hostid, userid, username });
+  console.log("Received request to fetch creator by page ID:", { hostid, userid, username });
   let added = false;
   
 

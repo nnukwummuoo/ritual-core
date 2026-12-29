@@ -239,7 +239,7 @@ exports.submitRating = async (req, res) => {
       creatorIsVip: savedRating.creatorIsVip
     });
 
-    // Send notifications. Use the real USER ids (the request may hold the portfolio id),
+    // Send notifications. Use the real USER ids (the request may hold the page id),
     // and never let a notification problem fail a review that is already saved.
     try {
       const raterName = String(
@@ -358,7 +358,7 @@ exports.checkUserRating = async (req, res) => {
   }
 };
 
-// Get ALL ratings for a specific creator portfolio (both fan-to-creator and creator-to-creator)
+// Get ALL ratings for a specific creator page (both fan-to-creator and creator-to-creator)
 exports.getAllCreatorRatings = async (req, res) => {
   const { creatorId } = req.params;
 
@@ -372,13 +372,13 @@ exports.getAllCreatorRatings = async (req, res) => {
     }
 
     // Get ALL ratings where this creator is being rated (both fan-to-creator and creator-to-creator)
-    // creatorId may be the portfolio _id OR the creator's user id (bookings store either),
+    // creatorId may be the page _id OR the creator's user id (bookings store either),
     // so match reviews saved under both
     
-        // creatorId may be the portfolio _id OR the creator's user id (bookings store either),
+        // creatorId may be the page _id OR the creator's user id (bookings store either),
     // so match reviews saved under both
     const idList = [String(creatorId)];
-    const portfolio = await creatorsdb
+    const page = await creatorsdb
       .findOne({
         $or: [
           { userid: String(creatorId) },
@@ -387,12 +387,12 @@ exports.getAllCreatorRatings = async (req, res) => {
       })
       .select("_id userid")
       .lean();
-   if (portfolio) {
-      idList.push(String(portfolio._id));
-      if (portfolio.userid) idList.push(String(portfolio.userid));
+   if (page) {
+      idList.push(String(page._id));
+      if (page.userid) idList.push(String(page.userid));
     }
-    // The creator's user id: reviews follow the person, not the portfolio
-    const creatorUserId = String(portfolio?.userid || (await resolveCreatorUserId(creatorId)));
+    // The creator's user id: reviews follow the person, not the page
+    const creatorUserId = String(page?.userid || (await resolveCreatorUserId(creatorId)));
 
     let query = {
       $or: [

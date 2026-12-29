@@ -30,7 +30,7 @@ const getCreatorReputation = async (req, res) => {
   try {
     const { portfolioId } = req.params;
     if (!mongoose.isValidObjectId(portfolioId)) {
-      return res.status(400).json({ ok: false, message: "Invalid portfolio id" });
+      return res.status(400).json({ ok: false, message: "Invalid page id" });
     }
 
     const creator = await creators.findById(portfolioId).select("userid").lean();

@@ -60,7 +60,7 @@ const getAllCreators = async (req, res) => {
          rankStats: creator.rankStats || {},
         isFollowing: false,
         // Server-computed, permanent — tied to the account's very first ever
-        // portfolio, never resets on delete/recreate, ignores client storage.
+        // page, never resets on delete/recreate, ignores client storage.
         isNew: isWithinNewBadgeWindow(firstPortfolioMap.get(String(creator.userid))),
       };
     });

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * Cleanup script for portfolios that were already deleted
- * This script finds all pending requests where the creator portfolio no longer exists
+ * Cleanup script for pages that were already deleted
+ * This script finds all pending requests where the creator page no longer exists
  * and refunds the users their pending balances
  */
 
@@ -11,7 +11,7 @@ const { refundPendingBalances, getPendingBalanceStats } = require('./refundPendi
 
 async function main() {
   try {
-    console.log("🧹 Cleanup Script for Deleted Portfolios");
+    console.log("🧹 Cleanup Script for Deleted Pages");
     console.log("=====================================");
     
     // Connect to database using your online DB
@@ -40,10 +40,10 @@ async function main() {
       console.log(`- Total pending requests: ${stats.totalPendingRequests}`);
       console.log(`- Orphaned requests: ${stats.orphanedRequests}`);
       console.log(`- Orphaned amount: $${stats.orphanedAmount}`);
-      console.log(`- Orphaned portfolios: ${stats.orphanedPortfolios.length}`);
+      console.log(`- Orphaned pages: ${stats.orphanedPortfolios.length}`);
       
       if (stats.orphanedPortfolios.length > 0) {
-        console.log("Orphaned portfolio IDs:", stats.orphanedPortfolios);
+        console.log("Orphaned page IDs:", stats.orphanedPortfolios);
       }
       
       if (stats.orphanedRequests === 0) {

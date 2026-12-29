@@ -4,11 +4,11 @@ const creatordb = require("../Creators/creators");
 const historydb = require("../Creators/mainbalance");
 
 /**
- * Script to refund pending balances when creator portfolios are deleted
- * This handles the case where fans have pending requests but the creator deleted their portfolio
+ * Script to refund pending balances when creator pages are deleted
+ * This handles the case where fans have pending requests but the creator deleted their page
  */
 const refundPendingBalances = async () => {
-  console.log("Starting refund process for deleted portfolios...");
+  console.log("Starting refund process for deleted pages...");
   
   try {
     // Find all pending requests (including accepted ones)
@@ -24,13 +24,13 @@ const refundPendingBalances = async () => {
 
     for (const request of pendingRequests) {
       try {
-        // Check if the creator portfolio still exists
+        // Check if the creator page still exists
         const creatorExists = await creatordb.findOne({
           _id: request.creator_portfolio_id
         }).exec();
 
         if (!creatorExists) {
-          console.log(`Portfolio ${request.creator_portfolio_id} not found for request ${request._id}`);
+          console.log(`Page ${request.creator_portfolio_id} not found for request ${request._id}`);
           
           // Get the user who made the request
           const user = await userdb.findOne({ _id: request.userid }).exec();
@@ -48,7 +48,7 @@ const refundPendingBalances = async () => {
             // Create refund history entry
             const refundHistory = {
               userid: request.userid,
-              details: `Refund for deleted portfolio - ${request.type || 'Fan meet'} request`,
+              details: `Refund for deleted page - ${request.type || 'Fan meet'} request`,
               spent: "0",
               income: `${refundAmount}`,
               date: `${Date.now().toString()}`
@@ -63,7 +63,7 @@ const refundPendingBalances = async () => {
             totalRefundAmount += refundAmount;
             refundedUsers.add(request.userid);
 
-            console.log(`Refunded ${refundAmount} to user ${request.userid} for deleted portfolio ${request.creator_portfolio_id}`);
+            console.log(`Refunded ${refundAmount} to user ${request.userid} for deleted page ${request.creator_portfolio_id}`);
           } else {
             console.log(`User ${request.userid} not found for request ${request._id}`);
           }
@@ -97,22 +97,22 @@ const refundPendingBalances = async () => {
 };
 
 /**
- * Process refunds for a specific portfolio when it's being deleted
+ * Process refunds for a specific page when it's being deleted
  */
 const processPortfolioDeletionRefund = async (creatorPortfolioId) => {
-  console.log(`🔄 Processing refunds for deleted portfolio: ${creatorPortfolioId}`);
+  console.log(`🔄 Processing refunds for deleted page: ${creatorPortfolioId}`);
   
   try {
-    // Find all pending requests for this portfolio (including accepted ones)
+    // Find all pending requests for this page (including accepted ones)
     const pendingRequests = await requestdb.find({
       creator_portfolio_id: creatorPortfolioId,
       status: { $in: ["request", "pending", "accepted"] }
     }).exec();
 
-    console.log(`📊 Found ${pendingRequests.length} pending requests for deleted portfolio`);
+    console.log(`📊 Found ${pendingRequests.length} pending requests for deleted page`);
     
     if (pendingRequests.length === 0) {
-      console.log(`ℹ️ No pending requests found for portfolio ${creatorPortfolioId}`);
+      console.log(`ℹ️ No pending requests found for page ${creatorPortfolioId}`);
       return {
         success: true,
         processed: 0,
@@ -142,7 +142,7 @@ const processPortfolioDeletionRefund = async (creatorPortfolioId) => {
           // Create refund history entry
           const refundHistory = {
             userid: request.userid,
-            details: `Portfolio deleted - ${request.type || 'Fan meet'} request refund`,
+            details: `Page deleted - ${request.type || 'Fan meet'} request refund`,
             spent: "0",
             income: `${refundAmount}`,
             date: `${Date.now().toString()}`
@@ -165,7 +165,7 @@ const processPortfolioDeletionRefund = async (creatorPortfolioId) => {
       }
     }
 
-    console.log(`Portfolio deletion refunds completed:`);
+    console.log(`Page deletion refunds completed:`);
     console.log(`- Requests processed: ${pendingRequests.length}`);
     console.log(`- Total refund amount: ${totalRefundAmount}`);
 
@@ -176,7 +176,7 @@ const processPortfolioDeletionRefund = async (creatorPortfolioId) => {
     };
 
   } catch (error) {
-    console.error("Error processing portfolio deletion refunds:", error);
+    console.error("Error processing page deletion refunds:", error);
     return {
       success: false,
       error: error.message

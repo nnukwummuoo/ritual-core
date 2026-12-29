@@ -3,7 +3,7 @@ const { cleanupOrphanedPendingBalances, getPendingBalanceStats } = require('./cl
 
 /**
  * Scheduled cleanup script for orphaned pending balances
- * Runs every 6 hours to check for deleted portfolios and refund users
+ * Runs every 6 hours to check for deleted pages and refund users
  */
 class ScheduledCleanup {
   constructor() {

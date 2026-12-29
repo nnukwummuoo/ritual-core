@@ -2,7 +2,7 @@ const creators = require("../../Creators/creators");
 const userdb = require("../../Creators/userdb");
 
 // PUBLIC + crawlable: verified creators who have NOT opted out of search.
-// Only public portfolio info; paged so crawlers can follow ?page=N links.
+// Only public page info; paged so crawlers can follow ?page=N links.
 const publicCreators = async (req, res) => {
   try {
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
@@ -17,7 +17,7 @@ const publicCreators = async (req, res) => {
 
     const filter = { userid: { $in: ids } };
     const total = await creators.countDocuments(filter);
-    const portfolios = await creators
+    const pages = await creators
       .find(filter)
       .select("userid name price hosttype city state location description creatorfiles updatedAt")
       .sort({ updatedAt: -1 })
@@ -25,7 +25,7 @@ const publicCreators = async (req, res) => {
       .limit(limit)
       .lean();
 
-    const list = portfolios
+    const list = pages
       .map((p) => {
         const u = userById.get(String(p.userid));
         const username = String(u?.username || "").replace(/^@/, "");

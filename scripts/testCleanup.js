@@ -86,13 +86,13 @@ async function testCleanup() {
     const initialStats = await getPendingBalanceStats();
     console.log(initialStats);
     
-    // Delete the creator portfolio (simulate portfolio deletion)
-    console.log("\nDeleting creator portfolio...");
+    // Delete the creator page (simulate page deletion)
+    console.log("\nDeleting creator page...");
     await creatordb.deleteOne({ _id: testCreator._id });
-    console.log("Creator portfolio deleted");
+    console.log("Creator page deleted");
     
-    // Get stats after portfolio deletion
-    console.log("\nStatistics after portfolio deletion:");
+    // Get stats after page deletion
+    console.log("\nStatistics after page deletion:");
     const afterDeletionStats = await getPendingBalanceStats();
     console.log(afterDeletionStats);
     

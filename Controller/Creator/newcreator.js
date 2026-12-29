@@ -43,10 +43,10 @@ if (!userid) {
     });
   }
 
-  // Only the account owner (or an admin creating on their behalf) may create the portfolio
+  // Only the account owner (or an admin creating on their behalf) may create the page
   const callerIsAdmin = req.isAdmin === true || req.isAdmin === "true" || req.isAdmin === 1;
   if (!callerIsAdmin && String(req.userId) !== String(userid)) {
-    return res.status(403).json({ ok: false, message: "You can't create a portfolio for this account" });
+    return res.status(403).json({ ok: false, message: "You can't create a page for this account" });
   }
 
   console.log("ontop checking user");
@@ -73,11 +73,11 @@ if (!userid) {
     }
   }
 
-  // Check if user already has a portfolio
+  // Check if user already has a page
   if (currentuser.creator_portfolio === true) {
     return res.status(400).json({
       ok: false,
-      message: "Portfolio already exists",
+      message: "Page already exists",
     });
   }
 
@@ -167,7 +167,7 @@ if (!userid) {
       creator_portfolio: true,
       creator_portfolio_id: newCreator._id,
     };
-    // Set ONLY the very first time this account ever creates a portfolio.
+    // Set ONLY the very first time this account ever creates a page.
     // Never overwritten afterward — survives delete + recreate permanently.
     if (!currentuser.first_portfolio_created_at) {
       userUpdate.first_portfolio_created_at = new Date();

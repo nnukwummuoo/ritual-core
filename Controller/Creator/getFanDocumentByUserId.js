@@ -11,10 +11,10 @@ const canViewFanDocument = async (viewerId, fanId, isAdmin) => {
   if (isAdmin) return "admin";
   if (String(viewerId) === String(fanId)) return "self";
 
-  const portfolios = await Creator.find({ userid: String(viewerId) }).select("_id").lean();
-  if (!portfolios.length) return null;
+  const pages = await Creator.find({ userid: String(viewerId) }).select("_id").lean();
+  if (!pages.length) return null;
 
-  const portfolioIds = portfolios.map((p) => String(p._id));
+  const portfolioIds = pages.map((p) => String(p._id));
   const open = await Requests.exists({
     userid: String(fanId),
     creator_portfolio_id: { $in: portfolioIds },

@@ -93,7 +93,7 @@ const readProfile = async (req, res) => {
     dues.userId = userid; // ensure string id for frontend
     dues.exclusive = exclusive;
     dues.creator = Creator_portfolio;
-    // Also set creator_portfolio field (use value from userdb which is updated when portfolio is created/deleted)
+    // Also set creator_portfolio field (use value from userdb which is updated when page is created/deleted)
     dues.creator_portfolio = du.creator_portfolio || false;
     dues.emailnot = emailnot;
     dues.pushnot = pushnot;
@@ -112,7 +112,7 @@ const readProfile = async (req, res) => {
       // Ensure creator_portfolio is true if creator exists
       dues.creator_portfolio = true;
     } else {
-      // If no creator portfolio exists, ensure creator_portfolio_id is empty string
+      // If no creator page exists, ensure creator_portfolio_id is empty string
       dues.creator_portfolio_id = du.creator_portfolio_id || "";
       dues.creator_portfolio = false;
     }

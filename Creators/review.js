@@ -9,7 +9,7 @@ const reviewSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  // The creator's USER id, so reviews survive portfolio deletion and re-creation
+  // The creator's USER id, so reviews survive page deletion and re-creation
   creatorUserId: {
     type: String,
     default: "",

@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const creatordb = require("../Creators/creators");
 const userdb = require("../Creators/userdb");
 
-// request.creator_portfolio_id can be the creator's user id OR the portfolio _id.
+// request.creator_portfolio_id can be the creator's user id OR the page _id.
 // Always resolve to the creator's USER id.
 const resolveCreatorUserId = async (creatorPortfolioId) => {
   if (!creatorPortfolioId) return null;

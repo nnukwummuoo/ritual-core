@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 
 /**
- * Test script to simulate portfolio deletion and check if refunds work
+ * Test script to simulate page deletion and check if refunds work
  */
 
 const mongoose = require('mongoose');
 
 async function testPortfolioDeletion() {
   try {
-    console.log("🧪 Testing Portfolio Deletion Refund");
+    console.log("🧪 Testing Page Deletion Refund");
     console.log("====================================");
     
     // Connect to database using your online DB
@@ -65,10 +65,10 @@ async function testPortfolioDeletion() {
       console.log(`  - Request ${req._id}: user=${req.userid}, creator=${req.creator_portfolio_id}, price=${req.price}, status=${req.status}`);
     });
 
-    // Test the refund function with a real portfolio ID if there are active requests
+    // Test the refund function with a real page ID if there are active requests
     if (activeRequests.length > 0) {
       const testPortfolioId = activeRequests[0].creator_portfolio_id;
-      console.log(`\n🧪 Testing refund function with portfolio: ${testPortfolioId}`);
+      console.log(`\n🧪 Testing refund function with page: ${testPortfolioId}`);
       
       try {
         const { processPortfolioDeletionRefund } = require('./refundPendingBalances');

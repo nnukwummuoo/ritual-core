@@ -33,18 +33,18 @@ const getCreatorSeo = async (req, res) => {
       return res.status(200).json({ ok: true, indexable: false });
     }
 
-    const portfolio = await creators
+    const page = await creators
       .findOne({ userid: String(user._id) })
       .select("description price city state hosttype timeava daysava tours creatorfiles updatedAt")
       .lean();
-    if (!portfolio) return res.status(200).json({ ok: true, indexable: false });
+    if (!page) return res.status(200).json({ ok: true, indexable: false });
 
-    const photo = (portfolio.creatorfiles || [])
+    const photo = (page.creatorfiles || [])
       .map((f) => f?.creatorfilelink)
       .find((l) => typeof l === "string" && /^https?:\/\//.test(l));
 
     const name = `${user.firstname || ""} ${user.lastname || ""}`.trim();
-    const place = [portfolio.city, portfolio.state].filter(Boolean).join(", ");
+    const place = [page.city, page.state].filter(Boolean).join(", ");
     const [followerCount, followingCount] = await Promise.all([
       followerdb.countDocuments({ userid: String(user._id) }),
       followerdb.countDocuments({ followerid: String(user._id) }),
@@ -56,7 +56,7 @@ const getCreatorSeo = async (req, res) => {
         .map((s) => s.trim())
         .filter(Boolean);
     const now = new Date();
-    const tours = (portfolio.tours || [])
+    const tours = (page.tours || [])
       .filter((t) => t?.endDate && new Date(t.endDate) >= now)
       .map((t) => ({ city: t.city || "", state: t.state || "", startDate: t.startDate, endDate: t.endDate }));
 
@@ -67,18 +67,18 @@ const getCreatorSeo = async (req, res) => {
       creator: {
         username: String(user.username || "").replace(/^@/, ""),
         name: name || String(user.username || "").replace(/^@/, ""),
-        description: String(portfolio.description || "").slice(0, 3000),
-        hosttype: String(portfolio.hosttype || ""),
-        price: (String(portfolio.price || "").match(/\d+(\.\d+)?/) || [""])[0],
+        description: String(page.description || "").slice(0, 3000),
+        hosttype: String(page.hosttype || ""),
+        price: (String(page.price || "").match(/\d+(\.\d+)?/) || [""])[0],
         bio: String(user.bio || "").slice(0, 1000),
        followerCount,
         followingCount,
-        days: flat(portfolio.daysava),
-        hours: flat(portfolio.timeava),
+        days: flat(page.daysava),
+        hours: flat(page.timeava),
         tours,
         location: place,
         photo: photo || null,
-        updatedAt: portfolio.updatedAt || null,
+        updatedAt: page.updatedAt || null,
       },
     });
  } catch (err) {

@@ -47,10 +47,10 @@ async function main() {
       console.log(`- Total pending requests: ${stats.totalPendingRequests}`);
       console.log(`- Orphaned requests: ${stats.orphanedRequests}`);
       console.log(`- Orphaned amount: $${stats.orphanedAmount}`);
-      console.log(`- Orphaned portfolios: ${stats.orphanedPortfolios.length}`);
+      console.log(`- Orphaned pages: ${stats.orphanedPortfolios.length}`);
       
       if (stats.orphanedPortfolios.length > 0) {
-        console.log("Orphaned portfolio IDs:", stats.orphanedPortfolios);
+        console.log("Orphaned page IDs:", stats.orphanedPortfolios);
       }
       
       if (dryRun) {

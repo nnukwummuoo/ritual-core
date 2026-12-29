@@ -5,14 +5,14 @@ const userdb = require("../../Creators/userdb");
 // Public list of verified, non-banned creators (username only) for the sitemap
 const sitemapCreators = async (req, res) => {
   try {
-    const portfolios = await creators
+    const pages = await creators
       .find({})
       .select("userid updatedAt")
       .sort({ updatedAt: -1 })
       .limit(5000)
       .lean();
 
-    const ids = portfolios
+    const ids = pages
       .map((p) => String(p.userid || ""))
       .filter((id) => mongoose.Types.ObjectId.isValid(id));
 
@@ -21,7 +21,7 @@ const sitemapCreators = async (req, res) => {
       : [];
     const nameById = new Map(users.map((u) => [String(u._id), String(u.username || "").replace(/^@/, "")]));
 
-    const list = portfolios
+    const list = pages
       .map((p) => ({ username: nameById.get(String(p.userid)), updatedAt: p.updatedAt }))
       .filter((x) => x.username && /^[A-Za-z0-9._-]+$/.test(x.username));
 
