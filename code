@@ -1,0 +1,7 @@
+## Revert code
+git reset --hard HEAD~1
+git push --force
+
+## Device size
+desktop size - starts from 768px
+mobile size - below 768px (layouts should be the same on all device below 768px including tablets)
